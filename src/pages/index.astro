@@ -1,73 +1,120 @@
 ---
 import { getCollection } from 'astro:content';
 import Pipeline from '../components/Pipeline.astro';
-import ServiceCard from '../components/ServiceCard.astro';
-import Terminal from '../components/Terminal.astro';
-import { PERSON, SERVICES, SITE_DESCRIPTION, SITE_TITLE, TOOLBOX } from '../consts';
+import Rack from '../components/Rack.astro';
+import { LOGBOOK, PERSON, SERVICES, SITE_DESCRIPTION, SITE_TITLE, TOOLBOX } from '../consts';
 import Base from '../layouts/Base.astro';
 
-const posts = (await getCollection('blog'))
+const posts = (await getCollection('blog', ({ data }) => !data.draft))
 	.sort((a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf())
-	.slice(0, 3);
+	.slice(0, 4);
 const fmt = (d: Date) => d.toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' });
+const logDate = (iso: string) =>
+	new Date(iso + 'T00:00:00Z').toLocaleDateString('en-GB', { day: '2-digit', month: 'short', timeZone: 'UTC' });
+const logbook = [...LOGBOOK].reverse();
 ---
 
 <Base title={SITE_TITLE} description={SITE_DESCRIPTION}>
 	<!-- HERO -->
 	<section class="hero wrap">
 		<div class="hero-copy rise">
-			<span class="eyebrow">{PERSON.role} · {PERSON.location}</span>
+			<p class="eyebrow"><b>●</b> {PERSON.role} · {PERSON.location}</p>
 			<h1>
-				Hi, I’m <span class="name">{PERSON.name}</span>.<br />
-				I run my own<br /><span class="outline">small cloud.</span>
+				A one-person cloud,<br />
+				<em>run from one small box.</em>
 			</h1>
 			<p class="lede">{PERSON.tagline}</p>
-			<div class="cta">
-				<a class="btn primary" href="#stack">Explore the stack</a>
-				<a class="btn" href="/blog/">Read the build log</a>
-			</div>
-			<p class="live mono" id="live-summary" data-state="unknown">
-				<span class="dot"></span><span class="txt">connecting to the VPS…</span>
+			<p class="links">
+				<a class="btn ink" href="#rack">What runs here</a>
+				<a class="btn" href="#logbook">Read the logbook</a>
 			</p>
 		</div>
-		<div class="hero-term rise" style="animation-delay:.15s">
-			<Terminal />
+		<div class="hero-rack rise" style="animation-delay:.12s">
+			<Rack />
 		</div>
 	</section>
 
-	<!-- LIVE HOST STRIP -->
-	<section class="wrap strip rise" aria-label="Live host status" style="animation-delay:.3s">
-		<div class="cell"><span class="k mono">uptime</span><span class="v" data-host="uptime">—</span></div>
-		<div class="cell"><span class="k mono">memory</span><span class="v" data-host="mem">—</span></div>
-		<div class="cell"><span class="k mono">containers</span><span class="v" data-host="containers">—</span></div>
-		<div class="cell"><span class="k mono">load (1m)</span><span class="v" data-host="load">—</span></div>
-		<div class="cell"><span class="k mono">last check</span><span class="v" data-host="checked">—</span></div>
+	<!-- HOST RECEIPT -->
+	<section class="wrap receipt rise" aria-label="Live host status" style="animation-delay:.24s">
+		<div><span class="k mono">uptime</span><span class="v" data-host="uptime">—</span></div>
+		<div><span class="k mono">memory</span><span class="v" data-host="mem">—</span></div>
+		<div><span class="k mono">containers</span><span class="v" data-host="containers">—</span></div>
+		<div><span class="k mono">load 1m</span><span class="v" data-host="load">—</span></div>
+		<div><span class="k mono">checked</span><span class="v" data-host="checked">—</span></div>
 	</section>
 
-	<!-- STACK -->
-	<section id="stack" class="section wrap">
+	<!-- SPEC SHEET -->
+	<section id="rack" class="section wrap">
 		<div data-reveal>
-			<span class="eyebrow">Live infrastructure</span>
-			<h2 class="section-title">Four services, one VPS.</h2>
+			<p class="eyebrow"><b>01</b> On the rack</p>
+			<h2 class="section-title">Four services, <em>one small VPS.</em></h2>
 			<p class="lede">
-				Everything below runs on a single 2&nbsp;vCPU machine I set up from scratch. The status dots are real: the VPS
-				checks each service every minute.
+				A 2&nbsp;vCPU machine I set up from scratch. The LEDs above are real: every minute the VPS asks each service
+				whether it is healthy and writes the answer to a file this page reads.
 			</p>
 		</div>
-		<div class="cards">
-			{SERVICES.map((s, i) => <ServiceCard {...s} index={i} />)}
+		<ol class="specs">
+			{
+				SERVICES.map((s, i) => (
+					<li class="spec" data-service={s.key} data-state="unknown" data-reveal>
+						<span class="no">{String(i + 1).padStart(2, '0')}</span>
+						<div class="spec-main">
+							<p class="role mono">
+								<span class="dot" /> {s.role} · <span class="status-text">checking…</span>
+							</p>
+							<h3>{s.name}</h3>
+							<p class="blurb">{s.blurb}</p>
+							<ul class="tags">
+								{s.tags.map((t) => (
+									<li class="chip">{t}</li>
+								))}
+							</ul>
+						</div>
+						{s.url ? (
+							<a class="host mono" href={s.url} target="_blank" rel="noopener">
+								{s.host} ↗
+							</a>
+						) : (
+							<span class="host mono muted">{s.host}</span>
+						)}
+					</li>
+				))
+			}
+		</ol>
+		<p class="note mono">Web services sit behind Keycloak, so their links open a sign-in page. satya-bot only answers my own chat.</p>
+	</section>
+
+	<!-- LOGBOOK -->
+	<section id="logbook" class="section wrap">
+		<div data-reveal>
+			<p class="eyebrow"><b>02</b> Logbook</p>
+			<h2 class="section-title">What I built, <em>in the order it happened.</em></h2>
 		</div>
-		<p class="note mono">
-			The web services sit behind Keycloak, so their links open a sign-in page. satya-bot only answers my own
-			Telegram chat.
-		</p>
+		<ol class="log">
+			{
+				logbook.map((e) => (
+					<li data-reveal>
+						<time class="mono" datetime={e.date}>
+							{logDate(e.date)}
+						</time>
+						<div>
+							<p class="tag mono" data-tag={e.tag}>
+								{e.tag}
+							</p>
+							<h3>{e.title}</h3>
+							<p>{e.text}</p>
+						</div>
+					</li>
+				))
+			}
+		</ol>
 	</section>
 
 	<!-- PIPELINE -->
 	<section id="pipeline" class="section wrap">
 		<div data-reveal>
-			<span class="eyebrow">How it ships</span>
-			<h2 class="section-title">From git push to production, with an undo button.</h2>
+			<p class="eyebrow"><b>03</b> How it ships</p>
+			<h2 class="section-title">From git push to production, <em>with an undo button.</em></h2>
 			<p class="lede">
 				Every repo deploys itself the same way. A broken change never stays live: if the health check fails, the
 				server goes back to the last good commit on its own.
@@ -80,47 +127,45 @@ const fmt = (d: Date) => d.toLocaleDateString('en-GB', { day: 'numeric', month: 
 	<section id="writing" class="section wrap">
 		<div class="head-row" data-reveal>
 			<div>
-				<span class="eyebrow">Writing</span>
+				<p class="eyebrow"><b>04</b> Writing</p>
 				<h2 class="section-title">Notes from the build.</h2>
 			</div>
-			<a class="btn" href="/blog/">All posts</a>
+			<a class="btn" href="/blog/">All posts →</a>
 		</div>
-		<div class="posts">
+		<ol class="posts">
 			{
-				posts.map((p, i) => (
-					<a class="post" href={`/blog/${p.id}/`} data-reveal style={`transition-delay:${i * 80}ms`}>
-						<time class="mono" datetime={p.data.pubDate.toISOString()}>
-							{fmt(p.data.pubDate)}
-						</time>
-						<h3>{p.data.title}</h3>
-						<p>{p.data.description}</p>
-						<span class="more mono">read →</span>
-					</a>
+				posts.map((p) => (
+					<li data-reveal>
+						<a href={`/blog/${p.id}/`}>
+							<time class="mono" datetime={p.data.pubDate.toISOString()}>
+								{fmt(p.data.pubDate)}
+							</time>
+							<span class="t">{p.data.title}</span>
+							<span class="d">{p.data.description}</span>
+						</a>
+					</li>
 				))
 			}
-		</div>
+		</ol>
 	</section>
 
 	<!-- ABOUT -->
 	<section id="about" class="section wrap about">
 		<div data-reveal>
-			<span class="eyebrow">About</span>
-			<h2 class="section-title">I like systems I can see inside.</h2>
+			<p class="eyebrow"><b>05</b> About</p>
+			<h2 class="section-title">I like systems <em>I can see inside.</em></h2>
 		</div>
 		<div class="about-grid" data-reveal>
 			<div class="prose">
 				<p>
 					I’m {PERSON.fullName}, a backend engineer from {PERSON.location}. My day job is services, queues and
 					identity. This site is where I practise the other half: running things myself, end to end, from DNS and TLS
-					to dashboards and backups.
+					to dashboards, backups and the occasional 2&nbsp;a.m. incident.
 				</p>
-				<p>Every mistake I made along the way ends up in the build log.</p>
-				<p class="links">
-					<a class="btn primary" href="/blog/">Read the build log</a>
-				</p>
+				<p>Every mistake I made along the way ends up in the logbook and the build notes.</p>
 			</div>
 			<div class="toolbox">
-				<span class="k mono">toolbox</span>
+				<p class="k mono">toolbox</p>
 				<ul>{TOOLBOX.map((t) => <li class="chip">{t}</li>)}</ul>
 			</div>
 		</div>
@@ -128,7 +173,7 @@ const fmt = (d: Date) => d.toLocaleDateString('en-GB', { day: 'numeric', month: 
 </Base>
 
 <script>
-	type Svc = { ok: boolean; ms?: number; version?: string; commit?: string };
+	type Svc = { ok: boolean; ms?: number };
 	type Status = {
 		updated_at: string;
 		host?: { uptime_s?: number; mem_used_pct?: number; load1?: number; containers?: number };
@@ -136,6 +181,7 @@ const fmt = (d: Date) => d.toLocaleDateString('en-GB', { day: 'numeric', month: 
 	};
 
 	const $ = <T extends Element>(s: string, r: ParentNode = document) => r.querySelector<T>(s);
+	const $$ = <T extends Element>(s: string) => [...document.querySelectorAll<T>(s)];
 
 	function ago(iso: string) {
 		const s = Math.max(0, Math.round((Date.now() - new Date(iso).getTime()) / 1000));
@@ -152,43 +198,46 @@ const fmt = (d: Date) => d.toLocaleDateString('en-GB', { day: 'numeric', month: 
 		const el = $(`[data-host="${key}"]`);
 		if (el) el.textContent = val;
 	}
+	// ms < 0 marks a container check with no response time (satya-bot has no HTTP endpoint)
+	const label = (s?: Svc) => (!s ? 'unknown' : !s.ok ? 'down' : s.ms != null && s.ms >= 0 ? `${s.ms} ms` : 'running');
 
 	function render(st: Status | null) {
-		const summary = $<HTMLElement>('#live-summary');
-		const cards = document.querySelectorAll<HTMLElement>('[data-service]');
-		if (!st || !st.services) {
-			cards.forEach((c) => {
-				c.dataset.state = 'unknown';
-				const t = $('.status-text', c);
-				if (t) t.textContent = 'status unavailable';
-			});
-			if (summary) {
-				summary.dataset.state = 'unknown';
-				$('.txt', summary)!.textContent = 'live status unavailable right now';
-			}
-			return;
-		}
+		const svcs = st?.services;
 		let up = 0;
-		cards.forEach((c) => {
-			const s = st.services![c.dataset.service!];
-			const ok = !!s?.ok;
-			if (ok) up++;
-			c.dataset.state = s ? (ok ? 'up' : 'down') : 'unknown';
-			const t = $('.status-text', c);
-			// ms < 0: a container check with no response time (satya-bot has no HTTP endpoint)
-			const healthy = s?.ms != null && s.ms < 0 ? 'running' : `healthy · ${s?.ms ?? '?'} ms`;
-			if (t) t.textContent = !s ? 'unknown' : ok ? healthy : 'down';
-		});
-		if (summary) {
-			summary.dataset.state = up === cards.length ? 'up' : 'down';
-			$('.txt', summary)!.textContent = `${up}/${cards.length} services healthy · checked ${ago(st.updated_at)}`;
+		let total = 0;
+		for (const el of $$<HTMLElement>('[data-unit], [data-service]')) {
+			const key = el.dataset.unit ?? el.dataset.service!;
+			const s = svcs?.[key];
+			el.dataset.state = !svcs ? 'unknown' : s ? (s.ok ? 'up' : 'down') : 'unknown';
+			const t = $('.status-text', el);
+			if (t) t.textContent = !svcs ? 'status unavailable' : s?.ok ? 'healthy' : label(s);
 		}
-		const h = st.host ?? {};
+		for (const el of $$<HTMLElement>('[data-ms]')) {
+			el.textContent = svcs ? label(svcs[el.dataset.ms!]) : '—';
+		}
+		if (svcs) {
+			for (const el of $$<HTMLElement>('[data-unit]')) {
+				total++;
+				if (el.dataset.state === 'up') up++;
+			}
+		}
+		const sum = $('#rack-summary');
+		const dot = $<HTMLElement>('#rack-summary-dot');
+		if (sum && dot) {
+			if (!st) {
+				sum.textContent = 'live status unavailable right now';
+				dot.dataset.state = 'unknown';
+			} else {
+				sum.textContent = `${up}/${total} healthy · checked ${ago(st.updated_at)}`;
+				dot.dataset.state = up === total ? 'up' : 'down';
+			}
+		}
+		const h = st?.host ?? {};
 		if (h.uptime_s != null) setHost('uptime', uptime(h.uptime_s));
-		if (h.mem_used_pct != null) setHost('mem', `${h.mem_used_pct}% used`);
-		if (h.containers != null) setHost('containers', `${h.containers} running`);
+		if (h.mem_used_pct != null) setHost('mem', `${h.mem_used_pct}%`);
+		if (h.containers != null) setHost('containers', `${h.containers}`);
 		if (h.load1 != null) setHost('load', h.load1.toFixed(2));
-		setHost('checked', ago(st.updated_at));
+		if (st) setHost('checked', ago(st.updated_at));
 	}
 
 	async function poll() {
@@ -207,108 +256,188 @@ const fmt = (d: Date) => d.toLocaleDateString('en-GB', { day: 'numeric', month: 
 	/* hero */
 	.hero {
 		display: grid;
-		grid-template-columns: 1.05fr 1fr;
+		grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr);
 		align-items: center;
-		gap: clamp(2rem, 5vw, 4rem);
-		padding-block: clamp(56px, 9vw, 110px) 40px;
+		gap: clamp(2rem, 5vw, 4.5rem);
+		padding-block: clamp(48px, 8vw, 104px) 36px;
 	}
 	h1 {
-		font-size: clamp(2.6rem, 6.4vw, 4.8rem);
-		line-height: 1.02;
-		margin-top: 1rem;
+		font-size: clamp(3rem, 7.2vw, 5.6rem);
+		line-height: 0.98;
+		margin-top: 1.1rem;
+		letter-spacing: -0.02em;
 	}
-	.name {
-		background: linear-gradient(100deg, var(--keycloak), var(--workbench) 55%, var(--grafana));
-		-webkit-background-clip: text;
-		background-clip: text;
-		color: transparent;
+	h1 em {
+		color: var(--text-muted);
 	}
-	.outline {
-		color: transparent;
-		-webkit-text-stroke: 1.4px color-mix(in srgb, var(--text) 70%, transparent);
-	}
-	.cta {
+	.links {
 		display: flex;
 		flex-wrap: wrap;
 		gap: 0.7rem;
 		margin-top: 1.8rem;
 	}
-	.live {
-		display: inline-flex;
-		align-items: center;
-		gap: 0.6rem;
-		margin-top: 1.6rem;
-		font-size: 0.82rem;
-		color: var(--text-muted);
-	}
-
 	.btn {
 		display: inline-flex;
 		align-items: center;
-		gap: 0.5rem;
-		padding: 0.75rem 1.15rem;
-		border-radius: 12px;
-		border: 1px solid var(--line-strong);
+		padding: 0.65rem 1rem;
+		border: 1.5px solid var(--ink);
+		border-radius: 2px;
 		text-decoration: none;
-		font-weight: 500;
-		font-size: 0.94rem;
+		font-family: var(--font-mono), monospace;
+		font-size: 0.85rem;
 		transition:
-			transform 0.2s,
-			background 0.2s,
-			border-color 0.2s;
+			transform 0.15s,
+			box-shadow 0.15s;
 	}
 	.btn:hover {
-		transform: translateY(-1px);
-		border-color: var(--text-faint);
+		transform: translate(-2px, -2px);
+		box-shadow: 3px 3px 0 var(--ink);
 	}
-	.btn.primary {
-		background: var(--text);
+	.btn.ink {
+		background: var(--ink);
 		color: var(--bg);
-		border-color: var(--text);
 	}
 
-	/* host strip */
-	.strip {
+	/* receipt strip: torn paper with a perforated top edge */
+	.receipt {
 		display: grid;
-		grid-template-columns: repeat(5, 1fr);
+		grid-template-columns: repeat(5, minmax(0, 1fr));
+		background: var(--surface);
 		border: 1px solid var(--line);
-		border-radius: var(--radius);
-		background: color-mix(in srgb, var(--surface) 75%, transparent);
-		overflow: hidden;
+		border-top: 2px dashed var(--line-strong);
+		margin-bottom: clamp(40px, 6vw, 72px);
 	}
-	.cell {
+	.receipt div {
 		display: flex;
 		flex-direction: column;
-		gap: 0.15rem;
-		padding: 1rem 1.2rem;
-		border-right: 1px solid var(--line);
+		gap: 0.1rem;
+		padding: 0.9rem 1.1rem;
+		border-right: 1px dotted var(--line-strong);
 	}
-	.cell:last-child {
+	.receipt div:last-child {
 		border-right: 0;
 	}
 	.k {
-		font-size: 0.7rem;
+		font-size: 0.68rem;
 		text-transform: uppercase;
-		letter-spacing: 0.08em;
+		letter-spacing: 0.1em;
 		color: var(--text-faint);
 	}
 	.v {
-		font-family: var(--font-display);
-		font-weight: 500;
-		font-size: 1.15rem;
+		font-family: var(--font-display), serif;
+		font-size: 1.7rem;
+		line-height: 1.1;
 	}
 
-	/* cards */
-	.cards {
+	/* spec sheet */
+	.specs {
+		list-style: none;
+		margin: 2.6rem 0 0;
+		padding: 0;
+		border-top: 2px solid var(--ink);
+	}
+	.spec {
 		display: grid;
-		grid-template-columns: repeat(2, 1fr);
+		grid-template-columns: 4.5rem minmax(0, 1fr) auto;
 		gap: 1.2rem;
-		margin-top: 3rem;
+		align-items: start;
+		padding: 1.6rem 0;
+		border-bottom: 1px solid var(--line);
+	}
+	.no {
+		font-family: var(--font-display), serif;
+		font-size: 3rem;
+		line-height: 0.9;
+		color: var(--text-faint);
+	}
+	.role {
+		display: flex;
+		align-items: center;
+		gap: 0.5rem;
+		margin: 0;
+		font-size: 0.74rem;
+		text-transform: uppercase;
+		letter-spacing: 0.08em;
+		color: var(--text-muted);
+	}
+	.spec h3 {
+		font-size: 2.1rem;
+		margin-top: 0.3rem;
+	}
+	.blurb {
+		margin: 0.5rem 0 0;
+		max-width: 64ch;
+		color: var(--text-muted);
+	}
+	.tags {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 0.4rem;
+		list-style: none;
+		padding: 0;
+		margin: 0.9rem 0 0;
+	}
+	.host {
+		font-size: 0.82rem;
+		padding-top: 0.2rem;
+		white-space: nowrap;
+	}
+	a.host {
+		text-decoration: underline;
+		text-decoration-color: var(--line-strong);
+	}
+	a.host:hover {
+		text-decoration-color: var(--accent);
+		color: var(--accent);
+	}
+	.muted {
+		color: var(--text-faint);
 	}
 	.note {
-		margin-top: 1.2rem;
-		font-size: 0.78rem;
+		margin-top: 1rem;
+		font-size: 0.76rem;
 		color: var(--text-faint);
+	}
+
+	/* logbook */
+	.log {
+		list-style: none;
+		margin: 2.4rem 0 0;
+		padding: 0;
+	}
+	.log li {
+		display: grid;
+		grid-template-columns: 6.5rem minmax(0, 1fr);
+		gap: 1.2rem;
+		padding: 1.2rem 0;
+		border-bottom: 1px dashed var(--line-strong);
+	}
+	.log time {
+		font-size: 0.8rem;
+		color: var(--text-muted);
+		padding-top: 0.25rem;
+	}
+	.log h3 {
+		font-size: 1.6rem;
+		margin-top: 0.2rem;
+	}
+	.log p {
+		margin: 0.35rem 0 0;
+		color: var(--text-muted);
+		max-width: 70ch;
+	}
+	.log .tag {
+		display: inline-block;
+		margin: 0;
+		font-size: 0.66rem;
+		text-transform: uppercase;
+		letter-spacing: 0.1em;
+		padding: 0.05em 0.45em;
+		border: 1px solid var(--line-strong);
+	}
+	.log .tag[data-tag='incident'] {
+		color: var(--accent);
+		border-color: var(--accent);
 	}
 
 	/* writing */
@@ -320,93 +449,91 @@ const fmt = (d: Date) => d.toLocaleDateString('en-GB', { day: 'numeric', month: 
 		flex-wrap: wrap;
 	}
 	.posts {
+		list-style: none;
+		margin: 2.2rem 0 0;
+		padding: 0;
+		border-top: 2px solid var(--ink);
+	}
+	.posts a {
 		display: grid;
-		grid-template-columns: repeat(3, 1fr);
-		gap: 1.2rem;
-		margin-top: 2.4rem;
-	}
-	.post {
-		display: flex;
-		flex-direction: column;
-		gap: 0.6rem;
-		padding: 1.4rem;
-		border: 1px solid var(--line);
-		border-radius: var(--radius);
-		background: var(--surface);
+		grid-template-columns: 8rem minmax(0, 1fr);
+		grid-template-areas: 'date title' 'date desc';
+		column-gap: 1.2rem;
+		padding: 1.1rem 0;
+		border-bottom: 1px solid var(--line);
 		text-decoration: none;
-		transition:
-			border-color 0.25s,
-			transform 0.25s;
 	}
-	.post:hover {
-		border-color: var(--line-strong);
-		transform: translateY(-3px);
-	}
-	.post time {
-		font-size: 0.75rem;
-		color: var(--text-faint);
-	}
-	.post h3 {
-		font-size: 1.25rem;
-	}
-	.post p {
-		margin: 0;
-		color: var(--text-muted);
-		font-size: 0.92rem;
-	}
-	.more {
-		margin-top: auto;
+	.posts time {
+		grid-area: date;
 		font-size: 0.8rem;
+		color: var(--text-muted);
+		padding-top: 0.35rem;
+	}
+	.posts .t {
+		grid-area: title;
+		font-family: var(--font-display), serif;
+		font-size: 1.7rem;
+		line-height: 1.15;
+	}
+	.posts .d {
+		grid-area: desc;
+		color: var(--text-muted);
+		margin-top: 0.25rem;
+	}
+	.posts a:hover .t {
 		color: var(--accent);
 	}
 
 	/* about */
 	.about-grid {
 		display: grid;
-		grid-template-columns: 1.4fr 1fr;
+		grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr);
 		gap: 2.5rem;
 		margin-top: 2rem;
-	}
-	.links {
-		margin-top: 1.6rem;
 	}
 	.toolbox ul {
 		display: flex;
 		flex-wrap: wrap;
-		gap: 0.5rem;
+		gap: 0.45rem;
 		list-style: none;
-		margin: 0.8rem 0 0;
+		margin: 0.7rem 0 0;
 		padding: 0;
 	}
-	.toolbox .chip {
-		font-size: 0.84rem;
-		padding: 0.4em 0.85em;
+	.toolbox .k {
+		margin: 0;
 	}
 
 	@media (max-width: 960px) {
-		.hero {
-			grid-template-columns: 1fr;
-		}
-		.cards,
-		.posts {
-			grid-template-columns: 1fr;
-		}
-		.strip {
-			grid-template-columns: repeat(2, 1fr);
-		}
-		.cell {
-			border-bottom: 1px solid var(--line);
-		}
-		.cell:nth-child(2n) {
-			border-right: 0;
-		}
+		.hero,
 		.about-grid {
 			grid-template-columns: 1fr;
 		}
+		.receipt {
+			grid-template-columns: repeat(2, minmax(0, 1fr));
+		}
+		.receipt div {
+			border-bottom: 1px dotted var(--line-strong);
+		}
+		.receipt div:last-child {
+			grid-column: span 2;
+			border-bottom: 0;
+		}
+		.spec {
+			grid-template-columns: 3rem minmax(0, 1fr);
+		}
+		.no {
+			font-size: 2.2rem;
+		}
+		.host {
+			grid-column: 2;
+		}
 	}
-	@media (min-width: 640px) and (max-width: 960px) {
-		.cards {
-			grid-template-columns: repeat(2, 1fr);
+	@media (max-width: 560px) {
+		.log li,
+		.posts a {
+			grid-template-columns: 1fr;
+			grid-template-areas: 'date' 'title' 'desc';
+			gap: 0.2rem;
 		}
 	}
 </style>

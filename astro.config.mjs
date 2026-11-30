@@ -9,21 +9,22 @@ export default defineConfig({
 	fonts: [
 		{
 			provider: fontProviders.google(),
-			name: 'Space Grotesk',
+			name: 'Instrument Serif',
 			cssVariable: '--font-display',
-			weights: [400, 500, 700],
-			fallbacks: ['system-ui', 'sans-serif'],
+			weights: [400],
+			styles: ['normal', 'italic'],
+			fallbacks: ['Georgia', 'serif'],
 		},
 		{
 			provider: fontProviders.google(),
-			name: 'Inter',
+			name: 'IBM Plex Sans',
 			cssVariable: '--font-body',
 			weights: [400, 500, 600],
 			fallbacks: ['system-ui', 'sans-serif'],
 		},
 		{
 			provider: fontProviders.google(),
-			name: 'JetBrains Mono',
+			name: 'IBM Plex Mono',
 			cssVariable: '--font-mono',
 			weights: [400, 500],
 			fallbacks: ['ui-monospace', 'monospace'],

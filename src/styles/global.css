@@ -1,54 +1,61 @@
-/* ---------- tokens ---------- */
+/* ---------- tokens ----------
+   An operator's logbook: warm paper and ink by day, a dim "night shift"
+   console by night. Colour is reserved for signal (LEDs, status), not
+   decoration. */
 :root {
-	color-scheme: dark;
-	--bg: #07090d;
-	--bg-raise: #0d1117;
-	--surface: #11161f;
-	--surface-2: #161c27;
-	--line: rgb(255 255 255 / 0.08);
-	--line-strong: rgb(255 255 255 / 0.16);
-	--text: #e9edf4;
-	--text-muted: #9aa4b5;
-	--text-faint: #6b7586;
+	color-scheme: light;
+	--bg: #f2ede3;
+	--bg-raise: #f8f4ec;
+	--surface: #fbf8f2;
+	--surface-2: #e9e2d4;
+	--ink: #1c1a16;
+	--line: rgb(28 26 22 / 0.14);
+	--line-strong: rgb(28 26 22 / 0.32);
+	--text: #1c1a16;
+	--text-muted: #5b554b;
+	--text-faint: #8a8376;
 
-	--ok: #4ade80;
-	--warn: #fbbf24;
-	--down: #f87171;
+	--ok: #2f8f4e;
+	--warn: #b7791f;
+	--down: #c2412d;
+	--accent: #c2412d; /* rubber-stamp red */
+	--marker: #f2d65c; /* highlighter */
 
-	--grafana: #ff8a3d;
-	--workbench: #c084fc;
-	--keycloak: #38bdf8;
-	--bot: #4ade80;
-	--accent: #7cf2c4;
+	/* kept for older components and posts */
+	--grafana: #c2622d;
+	--workbench: #6b4fa0;
+	--keycloak: #2c6e9b;
+	--bot: #2f8f4e;
 
-	--radius: 18px;
-	--radius-sm: 10px;
-	--shadow: 0 1px 0 rgb(255 255 255 / 0.04) inset, 0 20px 60px -30px rgb(0 0 0 / 0.8);
+	--radius: 4px;
+	--radius-sm: 3px;
+	--shadow: 0 1px 0 rgb(28 26 22 / 0.06);
 	--max: 1120px;
-	--gutter: clamp(16px, 4vw, 32px);
+	--gutter: clamp(16px, 4vw, 36px);
 }
 
-@media (prefers-color-scheme: light) {
+@media (prefers-color-scheme: dark) {
 	:root {
-		color-scheme: light;
-		--bg: #f6f7f9;
-		--bg-raise: #ffffff;
-		--surface: #ffffff;
-		--surface-2: #f1f3f6;
-		--line: rgb(15 23 42 / 0.09);
-		--line-strong: rgb(15 23 42 / 0.18);
-		--text: #0f1520;
-		--text-muted: #4b5566;
-		--text-faint: #7a8494;
-		--ok: #16a34a;
-		--warn: #b45309;
-		--down: #dc2626;
-		--grafana: #e8590c;
-		--workbench: #9333ea;
-		--keycloak: #0284c7;
-		--bot: #16a34a;
-		--accent: #0f9f75;
-		--shadow: 0 1px 2px rgb(15 23 42 / 0.05), 0 20px 50px -30px rgb(15 23 42 / 0.25);
+		color-scheme: dark;
+		--bg: #131210;
+		--bg-raise: #1a1916;
+		--surface: #1d1c18;
+		--surface-2: #26241f;
+		--ink: #ece6d8;
+		--line: rgb(236 230 216 / 0.12);
+		--line-strong: rgb(236 230 216 / 0.28);
+		--text: #ece6d8;
+		--text-muted: #aaa293;
+		--text-faint: #776f61;
+		--ok: #6fd18c;
+		--warn: #e8b453;
+		--down: #ef7a63;
+		--accent: #ef7a63;
+		--marker: #6b5a17;
+		--grafana: #e8925a;
+		--workbench: #a98bdc;
+		--keycloak: #6fb0dc;
+		--bot: #6fd18c;
 	}
 }
 
@@ -69,48 +76,43 @@ body {
 	background: var(--bg);
 	color: var(--text);
 	font-family: var(--font-body), system-ui, sans-serif;
-	font-size: 16px;
+	font-size: 16.5px;
 	line-height: 1.65;
 	-webkit-font-smoothing: antialiased;
 	overflow-x: hidden;
 }
 
-/* dot grid + glow behind everything */
+/* faint ruled lines, like a notebook page */
 body::before {
 	content: '';
 	position: fixed;
 	inset: 0;
-	z-index: -2;
-	background-image: radial-gradient(var(--line-strong) 1px, transparent 1px);
-	background-size: 28px 28px;
-	mask-image: radial-gradient(ellipse 80% 60% at 50% 0%, #000 30%, transparent 75%);
-}
-body::after {
-	content: '';
-	position: fixed;
-	inset: -20% -10% auto;
-	height: 70vh;
 	z-index: -1;
-	background:
-		radial-gradient(40% 50% at 20% 30%, color-mix(in srgb, var(--keycloak) 18%, transparent), transparent 70%),
-		radial-gradient(35% 45% at 80% 20%, color-mix(in srgb, var(--workbench) 16%, transparent), transparent 70%),
-		radial-gradient(30% 40% at 55% 60%, color-mix(in srgb, var(--grafana) 12%, transparent), transparent 70%);
-	filter: blur(40px);
 	pointer-events: none;
+	background-image: repeating-linear-gradient(
+		to bottom,
+		transparent 0,
+		transparent 31px,
+		color-mix(in srgb, var(--line) 55%, transparent) 31px,
+		color-mix(in srgb, var(--line) 55%, transparent) 32px
+	);
+	mask-image: linear-gradient(to bottom, #000, transparent 70%);
 }
 
 h1,
 h2,
 h3,
 h4 {
-	font-family: var(--font-display), system-ui, sans-serif;
-	line-height: 1.1;
-	letter-spacing: -0.02em;
+	font-family: var(--font-display), Georgia, serif;
+	font-weight: 400;
+	line-height: 1.05;
+	letter-spacing: -0.01em;
 	margin: 0;
 }
 
 a {
 	color: inherit;
+	text-underline-offset: 3px;
 }
 
 code,
@@ -127,13 +129,13 @@ svg {
 }
 
 ::selection {
-	background: color-mix(in srgb, var(--accent) 35%, transparent);
+	background: var(--marker);
+	color: var(--ink);
 }
 
 :focus-visible {
 	outline: 2px solid var(--accent);
 	outline-offset: 3px;
-	border-radius: 6px;
 }
 
 /* ---------- layout helpers ---------- */
@@ -143,114 +145,124 @@ svg {
 }
 
 /* Grid and flex children default to min-width: auto and refuse to shrink below
-   their content (e.g. a long terminal line), which widens the whole page on
-   phones. Let them shrink; long content scrolls inside its own box instead. */
+   their content, which widens the whole page on phones. Let them shrink. */
 :where(.wrap, .wrap *) {
 	min-width: 0;
 }
 
 .section {
-	padding-block: clamp(64px, 10vw, 120px);
+	padding-block: clamp(64px, 9vw, 112px);
+	border-top: 1px solid var(--line);
 }
 
+/* section label, like a tab on a binder divider */
 .eyebrow {
 	display: inline-flex;
 	align-items: center;
-	gap: 0.6em;
+	gap: 0.7em;
 	font-family: var(--font-mono), monospace;
-	font-size: 0.78rem;
-	letter-spacing: 0.08em;
+	font-size: 0.74rem;
+	letter-spacing: 0.12em;
 	text-transform: uppercase;
 	color: var(--text-muted);
 }
-.eyebrow::before {
-	content: '';
-	width: 22px;
-	height: 1px;
-	background: currentColor;
-	opacity: 0.6;
+.eyebrow b {
+	font-weight: 500;
+	color: var(--accent);
 }
 
 .section-title {
-	font-size: clamp(2rem, 4.5vw, 3.1rem);
-	margin-top: 0.5rem;
-	max-width: 18ch;
+	font-size: clamp(2.3rem, 5vw, 3.6rem);
+	margin-top: 0.6rem;
+	max-width: 20ch;
+}
+.section-title em {
+	font-style: italic;
+	color: var(--text-muted);
 }
 
 .lede {
 	color: var(--text-muted);
 	font-size: 1.08rem;
-	max-width: 60ch;
+	max-width: 62ch;
 	margin-top: 1rem;
+}
+
+/* highlighter stroke for a few words */
+mark,
+.hl {
+	background: linear-gradient(transparent 55%, var(--marker) 55%, var(--marker) 92%, transparent 92%);
+	color: inherit;
+	padding: 0 0.1em;
 }
 
 .chip {
 	display: inline-flex;
 	align-items: center;
 	gap: 0.4em;
-	padding: 0.28em 0.7em;
-	border: 1px solid var(--line);
-	border-radius: 999px;
-	font-size: 0.78rem;
+	padding: 0.15em 0.55em;
+	border: 1px solid var(--line-strong);
+	border-radius: 2px;
+	font-family: var(--font-mono), monospace;
+	font-size: 0.72rem;
 	color: var(--text-muted);
-	background: color-mix(in srgb, var(--surface) 70%, transparent);
 	white-space: nowrap;
 }
 
-/* status dot shared by hero + cards */
+/* status LED shared by the rack and the spec sheet */
 .dot {
 	--c: var(--text-faint);
-	width: 8px;
-	height: 8px;
+	width: 9px;
+	height: 9px;
 	border-radius: 50%;
 	background: var(--c);
-	box-shadow: 0 0 0 0 color-mix(in srgb, var(--c) 60%, transparent);
+	box-shadow:
+		inset 0 -1px 1px rgb(0 0 0 / 0.25),
+		0 0 0 2px color-mix(in srgb, var(--c) 18%, transparent);
 	flex: none;
 }
 [data-state='up'] .dot,
 .dot[data-state='up'] {
 	--c: var(--ok);
-	animation: pulse 2.4s ease-out infinite;
+	animation: blink 3.2s steps(1, end) infinite;
 }
 [data-state='down'] .dot,
 .dot[data-state='down'] {
 	--c: var(--down);
-}
-[data-state='unknown'] .dot,
-.dot[data-state='unknown'] {
-	--c: var(--text-faint);
+	animation: blink 0.8s steps(1, end) infinite;
 }
 
-@keyframes pulse {
-	0% {
-		box-shadow: 0 0 0 0 color-mix(in srgb, var(--c) 55%, transparent);
+/* a real LED flickers with activity rather than pulsing */
+@keyframes blink {
+	0%,
+	88%,
+	94% {
+		opacity: 1;
 	}
-	70% {
-		box-shadow: 0 0 0 8px transparent;
-	}
-	100% {
-		box-shadow: 0 0 0 0 transparent;
+	91%,
+	97% {
+		opacity: 0.35;
 	}
 }
 
-/* above-the-fold entrance: plain CSS, no JS needed */
+/* above-the-fold entrance */
 .rise {
-	animation: rise 0.8s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+	animation: rise 0.7s cubic-bezier(0.2, 0.7, 0.2, 1) both;
 }
 @keyframes rise {
 	from {
 		opacity: 0;
-		transform: translateY(14px);
+		transform: translateY(10px);
 	}
 }
 
 /* reveal on scroll (enabled by a tiny script; content stays visible without JS) */
 .js [data-reveal] {
 	opacity: 0;
-	transform: translateY(18px);
+	transform: translateY(14px);
 	transition:
-		opacity 0.7s ease,
-		transform 0.7s cubic-bezier(0.2, 0.7, 0.2, 1);
+		opacity 0.6s ease,
+		transform 0.6s cubic-bezier(0.2, 0.7, 0.2, 1);
 }
 .js [data-reveal].in {
 	opacity: 1;
@@ -274,46 +286,48 @@ svg {
 
 /* ---------- prose (blog) ---------- */
 .prose {
-	font-size: 1.06rem;
+	font-size: 1.07rem;
 	color: var(--text);
 }
 .prose > * + * {
 	margin-top: 1.1em;
 }
 .prose h2 {
-	font-size: 1.6rem;
-	margin-top: 2.2em;
+	font-size: 2rem;
+	margin-top: 2em;
 }
 .prose h3 {
-	font-size: 1.25rem;
-	margin-top: 1.8em;
+	font-size: 1.45rem;
+	margin-top: 1.7em;
 }
 .prose p,
 .prose li {
-	color: color-mix(in srgb, var(--text) 88%, var(--text-muted));
+	color: color-mix(in srgb, var(--text) 90%, var(--text-muted));
 }
 .prose a {
 	color: var(--accent);
-	text-underline-offset: 3px;
+}
+.prose strong {
+	font-weight: 600;
 }
 .prose code {
-	font-size: 0.88em;
-	padding: 0.15em 0.4em;
-	border-radius: 6px;
+	font-size: 0.86em;
+	padding: 0.1em 0.35em;
+	border-radius: 2px;
 	background: var(--surface-2);
-	border: 1px solid var(--line);
 }
 .prose pre {
+	/* an ink panel in both themes: Astro's default code theme is a dark one */
 	padding: 1rem 1.2rem;
-	border-radius: var(--radius-sm);
-	border: 1px solid var(--line);
+	border-left: 3px solid var(--accent);
 	overflow-x: auto;
-	font-size: 0.86rem;
+	font-size: 0.85rem;
 	line-height: 1.6;
+	background: #1c1a16 !important;
+	color: #ece6d8;
 }
 .prose pre code {
 	padding: 0;
-	border: 0;
 	background: none;
 }
 .prose blockquote {
@@ -321,18 +335,30 @@ svg {
 	padding-left: 1rem;
 	border-left: 3px solid var(--accent);
 	color: var(--text-muted);
+	font-family: var(--font-display), serif;
+	font-size: 1.3rem;
+	line-height: 1.35;
 }
 .prose table {
 	width: 100%;
 	border-collapse: collapse;
 	font-size: 0.92rem;
 }
+.prose th {
+	font-family: var(--font-mono), monospace;
+	font-size: 0.74rem;
+	font-weight: 500;
+	text-transform: uppercase;
+	letter-spacing: 0.08em;
+	color: var(--text-muted);
+}
 .prose th,
 .prose td {
 	text-align: left;
-	padding: 0.5em 0.6em;
+	padding: 0.55em 0.6em;
 	border-bottom: 1px solid var(--line);
+	vertical-align: top;
 }
 .prose img {
-	border-radius: var(--radius-sm);
+	border: 1px solid var(--line);
 }

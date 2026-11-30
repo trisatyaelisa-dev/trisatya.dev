@@ -2,35 +2,47 @@
 
 export const SITE_TITLE = 'Trisatya';
 export const SITE_DESCRIPTION =
-	'Backend engineer. I build services and run a small cloud of my own: Keycloak, Grafana and an MCP workbench on one VPS.';
+	'Backend engineer running a one-person cloud: single sign-on, observability, an MCP tool server and a Telegram assistant on one small VPS, all deployed from git.';
 
 export const PERSON = {
 	name: 'Trisatya',
 	fullName: 'Trisatya Elisa Mintar Manurung',
 	role: 'Backend engineer',
 	location: 'Indonesia',
-	tagline: 'I build backend systems, and I run my own small cloud to learn how they behave in production.',
+	tagline:
+		'I build backend systems at work. After hours I run a small cloud of my own, to see what really happens between git push and a page that loads.',
 };
 
 export type ServiceKey = 'grafana' | 'workbench' | 'keycloak' | 'satya-bot';
 
+// The machines on the rack. `key` matches services.<key> in /status/status.json.
 export const SERVICES: {
 	key: ServiceKey;
 	name: string;
 	host: string;
-	url?: string; // no url: the card shows the host without a link
-	kicker: string;
+	url?: string; // no url: shown without a link
+	role: string;
 	blurb: string;
 	tags: string[];
 }[] = [
+	{
+		key: 'keycloak',
+		name: 'Keycloak',
+		host: 'auth.trisatya.dev',
+		url: 'https://auth.trisatya.dev',
+		role: 'Single sign-on',
+		blurb:
+			'One account for everything here. OIDC clients for Grafana and workbench, OTP and brute-force protection for admins, a nightly pg_dump.',
+		tags: ['Keycloak 26', 'PostgreSQL 18', 'OIDC', 'TOTP'],
+	},
 	{
 		key: 'grafana',
 		name: 'Grafana',
 		host: 'grafana.trisatya.dev',
 		url: 'https://grafana.trisatya.dev',
-		kicker: 'Observability',
+		role: 'Observability',
 		blurb:
-			'Metrics from Prometheus, logs from Loki shipped by Alloy, and the official Keycloak dashboards. Sign-in goes through my Keycloak.',
+			'Prometheus metrics and Loki logs from every container, shipped by Alloy. Dashboards for Keycloak; sign-in through Keycloak.',
 		tags: ['Prometheus', 'Loki', 'Alloy', 'Grafana 13'],
 	},
 	{
@@ -38,30 +50,80 @@ export const SERVICES: {
 		name: 'workbench',
 		host: 'mcp.trisatya.dev',
 		url: 'https://mcp.trisatya.dev',
-		kicker: 'MCP tool aggregator',
+		role: 'MCP tool server',
 		blurb:
-			'One MCP endpoint for AI agents in front of many integrations, with per-user OAuth and encrypted tokens. A self-hosted fork of an MIT project.',
-		tags: ['MCP', 'Fastify', 'SQLite', 'OAuth 2.1'],
-	},
-	{
-		key: 'keycloak',
-		name: 'Keycloak',
-		host: 'auth.trisatya.dev',
-		url: 'https://auth.trisatya.dev',
-		kicker: 'Single sign-on',
-		blurb:
-			'One account for every app here. OIDC clients for Grafana and workbench, role mapping, OTP for admins, nightly pg_dump backups.',
-		tags: ['Keycloak 26', 'PostgreSQL 18', 'OIDC', 'TOTP'],
+			'One MCP endpoint for AI agents in front of many integrations, with per-user OAuth and encrypted tokens. Self-hosted fork of an MIT project, plus plugins I wrote: web search, exchange rates, a calculator and forecaster, and this VPS’s status.',
+		tags: ['MCP', 'Fastify', 'Chromium', 'SQLite'],
 	},
 	{
 		key: 'satya-bot',
 		name: 'satya-bot',
 		host: 'Telegram · private',
-		kicker: 'Telegram assistant',
+		role: 'Telegram assistant',
 		blurb:
-			'Pings me when a service here goes down or recovers, and answers questions with Claude: VPS status, exchange rates, Wikipedia and web search as tools, chat history in SQLite.',
-		tags: ['Go', 'Telegram Bot API', 'Claude', 'SQLite'],
+			'Messages me when a service here goes down or comes back, and answers questions with Claude. It has no tools of its own: it borrows them from workbench over MCP, read-only.',
+		tags: ['Go', 'Claude', 'MCP client', 'SQLite'],
 	},
 ];
 
-export const TOOLBOX = ['Go', 'Java / Quarkus', 'Kafka', 'PostgreSQL', 'MongoDB', 'Elasticsearch', 'Keycloak', 'gRPC', 'Docker', 'Nginx', 'GitHub Actions', 'Grafana stack'];
+// What was built, in order. Dates come from the repositories' git history.
+export const LOGBOOK: { date: string; title: string; text: string; tag: string }[] = [
+	{
+		date: '2026-11-12',
+		tag: 'infra',
+		title: 'A bare VPS becomes a platform',
+		text: 'Docker Compose per service, Nginx with Let’s Encrypt, Cloudflare in front. Keycloak and PostgreSQL for sign-in. Every repo deploys itself from GitHub Actions with a health check and automatic rollback.',
+	},
+	{
+		date: '2026-11-13',
+		tag: 'ops',
+		title: 'Seeing inside: metrics, logs, backups',
+		text: 'Prometheus, Loki, Alloy and Grafana. Nightly, restore-tested backups for every database. SSH hardened to keys only. This site went live, reading the VPS’s health every minute.',
+	},
+	{
+		date: '2026-11-13',
+		tag: 'mcp',
+		title: 'A Grafana plugin for workbench',
+		text: 'Agents can search dashboards and run Prometheus and Loki queries through Grafana, with a read-only service account.',
+	},
+	{
+		date: '2026-11-30',
+		tag: 'bot',
+		title: 'satya-bot: alerts, then a Claude on Telegram',
+		text: 'Started as a Go bot that pings me when a service goes down. By evening it answered questions with Claude, remembered conversations in SQLite, read photos and PDFs, and had a slower /riset mode that cross-checks sources.',
+	},
+	{
+		date: '2026-11-30',
+		tag: 'mcp',
+		title: 'The bot gets its hands from workbench',
+		text: 'Status, exchange rates, a calculator, forecasting and web search moved into workbench plugins, so every agent can use them. The bot connects as an MCP client and may only run tools labelled read.',
+	},
+	{
+		date: '2026-12-01',
+		tag: 'incident',
+		title: 'The 415 MB layer that would not download',
+		text: 'A routine deploy hung for an hour. Root cause: a Dockerfile that rebuilt Chromium on every change, meeting a slow path behind the registry CDN. Reordered the layers; the next deploy took about a minute.',
+	},
+	{
+		date: '2026-12-01',
+		tag: 'bot',
+		title: 'Searching the whole web',
+		text: 'Web search through Tavily replaced the bot’s Wikipedia lookups, and /usage now shows what is left of each API quota.',
+	},
+];
+
+export const TOOLBOX = [
+	'Go',
+	'Java / Quarkus',
+	'Kafka',
+	'PostgreSQL',
+	'MongoDB',
+	'Elasticsearch',
+	'Keycloak',
+	'gRPC',
+	'MCP',
+	'Docker',
+	'Nginx',
+	'GitHub Actions',
+	'Grafana stack',
+];

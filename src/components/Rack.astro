@@ -1,0 +1,163 @@
+---
+// The front of a small server rack, one 1U unit per service. LEDs and the
+// response time on the right are filled in from /status/status.json by the
+// script on the home page (elements with data-unit / data-ms).
+import { SERVICES } from '../consts';
+
+const units = [
+	...SERVICES.map((s) => ({ key: s.key as string, name: s.name, note: s.host, live: true })),
+	{ key: 'site', name: 'trisatya.dev', note: 'nginx · this page', live: false },
+];
+---
+
+<figure class="rack" aria-label="Live status of the services on the VPS">
+	<div class="ears" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+	<ol class="units">
+		{
+			units.map((u, i) => (
+				<li class="unit" data-unit={u.live ? u.key : undefined} data-state={u.live ? 'unknown' : 'up'}>
+					<span class="u mono">U{String(units.length - i).padStart(2, '0')}</span>
+					<span class="dot" />
+					<span class="name mono">{u.name}</span>
+					<span class="note mono">{u.note}</span>
+					<span class="vents" aria-hidden="true" />
+					<span class="ms mono" data-ms={u.live ? u.key : undefined}>
+						{u.live ? '…' : 'ok'}
+					</span>
+				</li>
+			))
+		}
+	</ol>
+	<figcaption class="mono">
+		<span class="dot" id="rack-summary-dot" data-state="unknown"></span>
+		<span id="rack-summary">reading /status/status.json…</span>
+	</figcaption>
+</figure>
+
+<style>
+	.rack {
+		margin: 0;
+		position: relative;
+		padding: 18px 34px 14px;
+		background: var(--ink);
+		color: #e9e3d4;
+		border-radius: 6px;
+		box-shadow:
+			0 1px 0 rgb(255 255 255 / 0.06) inset,
+			0 30px 60px -35px rgb(0 0 0 / 0.55);
+	}
+	@media (prefers-color-scheme: dark) {
+		.rack {
+			background: #0b0a09;
+			outline: 1px solid var(--line);
+		}
+	}
+	/* rack ears with screw holes on both sides */
+	.ears {
+		position: absolute;
+		inset: 10px 10px;
+		pointer-events: none;
+	}
+	.ears i {
+		position: absolute;
+		width: 9px;
+		height: 9px;
+		border-radius: 50%;
+		background: #3a372f;
+		box-shadow: inset 0 1px 1px rgb(0 0 0 / 0.6);
+	}
+	.ears i:nth-child(1) {
+		left: 0;
+		top: 0;
+	}
+	.ears i:nth-child(2) {
+		right: 0;
+		top: 0;
+	}
+	.ears i:nth-child(3) {
+		left: 0;
+		bottom: 0;
+	}
+	.ears i:nth-child(4) {
+		right: 0;
+		bottom: 0;
+	}
+	.units {
+		list-style: none;
+		margin: 0;
+		padding: 0;
+		display: grid;
+		gap: 6px;
+	}
+	.unit {
+		display: grid;
+		grid-template-columns: auto auto minmax(0, 1fr) auto auto;
+		grid-template-areas: 'u dot name vents ms' 'u dot note vents ms';
+		align-items: center;
+		column-gap: 12px;
+		padding: 9px 14px;
+		background: linear-gradient(#2a2822, #23211c);
+		border: 1px solid #3a372f;
+		border-radius: 2px;
+	}
+	.u {
+		grid-area: u;
+		font-size: 0.62rem;
+		color: #7d776a;
+	}
+	.unit .dot {
+		grid-area: dot;
+	}
+	.name {
+		grid-area: name;
+		font-size: 0.86rem;
+		color: #f1ebdc;
+	}
+	.note {
+		grid-area: note;
+		font-size: 0.68rem;
+		color: #8e877a;
+		overflow: hidden;
+		text-overflow: ellipsis;
+		white-space: nowrap;
+	}
+	/* perforated vent strip */
+	.vents {
+		grid-area: vents;
+		width: 64px;
+		height: 22px;
+		background-image: radial-gradient(#15140f 1.4px, transparent 1.6px);
+		background-size: 7px 7px;
+		opacity: 0.9;
+	}
+	.ms {
+		grid-area: ms;
+		min-width: 7.5ch;
+		text-align: right;
+		font-size: 0.74rem;
+		color: #b9b2a2;
+	}
+	[data-state='down'] .ms {
+		color: #ef7a63;
+	}
+	figcaption {
+		display: flex;
+		align-items: center;
+		gap: 8px;
+		margin-top: 12px;
+		font-size: 0.7rem;
+		color: #8e877a;
+	}
+	@media (max-width: 520px) {
+		.rack {
+			padding-inline: 22px;
+		}
+		.vents {
+			display: none;
+		}
+		.unit {
+			grid-template-columns: auto auto minmax(0, 1fr) auto;
+			grid-template-areas: 'u dot name ms' 'u dot note ms';
+		}
+	}
+</style>
