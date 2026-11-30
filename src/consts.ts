@@ -12,18 +12,13 @@ export const PERSON = {
 	tagline: 'I build backend systems, and I run my own small cloud to learn how they behave in production.',
 };
 
-export const LINKS = {
-	github: 'https://github.com/trisatyaelisa-dev',
-	// linkedin: 'https://www.linkedin.com/in/<your-handle>',
-};
-
-export type ServiceKey = 'grafana' | 'workbench' | 'keycloak';
+export type ServiceKey = 'grafana' | 'workbench' | 'keycloak' | 'satya-bot';
 
 export const SERVICES: {
 	key: ServiceKey;
 	name: string;
 	host: string;
-	url: string;
+	url?: string; // no url: the card shows the host without a link
 	kicker: string;
 	blurb: string;
 	tags: string[];
@@ -57,6 +52,15 @@ export const SERVICES: {
 		blurb:
 			'One account for every app here. OIDC clients for Grafana and workbench, role mapping, OTP for admins, nightly pg_dump backups.',
 		tags: ['Keycloak 26', 'PostgreSQL 18', 'OIDC', 'TOTP'],
+	},
+	{
+		key: 'satya-bot',
+		name: 'satya-bot',
+		host: 'Telegram · private',
+		kicker: 'Telegram assistant',
+		blurb:
+			'Pings me when a service here goes down or recovers, and answers questions with Claude: VPS status, exchange rates, Wikipedia and web search as tools, chat history in SQLite.',
+		tags: ['Go', 'Telegram Bot API', 'Claude', 'SQLite'],
 	},
 ];
 

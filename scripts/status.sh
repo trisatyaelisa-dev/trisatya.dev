@@ -20,10 +20,20 @@ probe() {
   if printf '%s\n' "$out" | grep -q "$pat"; then echo "$name 1 $ms"; else echo "$name 0 $ms"; fi
 }
 
+# probe_container NAME CONTAINER -> "NAME OK -1"; -1 = no response time (no HTTP endpoint)
+probe_container() {
+  if [[ "$(docker inspect -f '{{.State.Running}}' "$2" 2>/dev/null)" == true ]]; then
+    echo "$1 1 -1"
+  else
+    echo "$1 0 -1"
+  fi
+}
+
 probes="$(
   probe grafana   http://127.0.0.1:3000/api/health '"database": *"ok"'
   probe keycloak  http://127.0.0.1:9100/health/ready '"status": *"UP"'
   probe workbench http://127.0.0.1:8080/.well-known/oauth-protected-resource '"resource"'
+  probe_container satya-bot satya-bot-bot-1
 )"
 containers="$(docker ps -q | wc -l | tr -d ' ')"
 

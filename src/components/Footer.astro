@@ -1,5 +1,5 @@
 ---
-import { LINKS, PERSON } from '../consts';
+import { PERSON } from '../consts';
 
 const sha = import.meta.env.PUBLIC_BUILD_SHA ?? 'dev';
 const year = new Date().getFullYear();
@@ -13,7 +13,6 @@ const year = new Date().getFullYear();
 		</p>
 		<p class="meta mono">
 			<span>build {sha.slice(0, 7)}</span>
-			<a href={LINKS.github} rel="me">github</a>
 			<a href="/rss.xml">rss</a>
 		</p>
 	</div>

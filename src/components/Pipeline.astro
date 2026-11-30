@@ -1,6 +1,6 @@
 ---
 const steps = [
-	{ k: 'push', title: 'git push', text: 'to main on my personal GitHub' },
+	{ k: 'push', title: 'git push', text: 'to the main branch' },
 	{ k: 'check', title: 'check', text: 'compose config, nginx -t, shellcheck' },
 	{ k: 'build', title: 'build', text: 'Docker image to ghcr.io, tagged with the commit SHA' },
 	{ k: 'deploy', title: 'deploy', text: 'SSH with a key that can only run deploy.sh' },
@@ -9,7 +9,7 @@ const steps = [
 ];
 
 const facts = [
-	{ n: '4', t: 'repos that deploy themselves' },
+	{ n: '5', t: 'repos that deploy themselves' },
 	{ n: '1', t: 'restricted deploy key per repo' },
 	{ n: '0', t: 'passwords accepted over SSH' },
 	{ n: '03:15', t: 'nightly backups, restore-tested' },

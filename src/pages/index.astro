@@ -3,7 +3,7 @@ import { getCollection } from 'astro:content';
 import Pipeline from '../components/Pipeline.astro';
 import ServiceCard from '../components/ServiceCard.astro';
 import Terminal from '../components/Terminal.astro';
-import { LINKS, PERSON, SERVICES, SITE_DESCRIPTION, SITE_TITLE, TOOLBOX } from '../consts';
+import { PERSON, SERVICES, SITE_DESCRIPTION, SITE_TITLE, TOOLBOX } from '../consts';
 import Base from '../layouts/Base.astro';
 
 const posts = (await getCollection('blog'))
@@ -48,16 +48,19 @@ const fmt = (d: Date) => d.toLocaleDateString('en-GB', { day: 'numeric', month: 
 	<section id="stack" class="section wrap">
 		<div data-reveal>
 			<span class="eyebrow">Live infrastructure</span>
-			<h2 class="section-title">Three services, one VPS, one login.</h2>
+			<h2 class="section-title">Four services, one VPS.</h2>
 			<p class="lede">
 				Everything below runs on a single 2&nbsp;vCPU machine I set up from scratch. The status dots are real: the VPS
-				checks each service’s health endpoint every minute.
+				checks each service every minute.
 			</p>
 		</div>
 		<div class="cards">
 			{SERVICES.map((s, i) => <ServiceCard {...s} index={i} />)}
 		</div>
-		<p class="note mono">Each service sits behind Keycloak, so the links open a sign-in page.</p>
+		<p class="note mono">
+			The web services sit behind Keycloak, so their links open a sign-in page. satya-bot only answers my own
+			Telegram chat.
+		</p>
 	</section>
 
 	<!-- PIPELINE -->
@@ -111,12 +114,9 @@ const fmt = (d: Date) => d.toLocaleDateString('en-GB', { day: 'numeric', month: 
 					identity. This site is where I practise the other half: running things myself, end to end, from DNS and TLS
 					to dashboards and backups.
 				</p>
-				<p>
-					Everything here is built in the open on GitHub, and every mistake I made along the way ends up in the build
-					log.
-				</p>
+				<p>Every mistake I made along the way ends up in the build log.</p>
 				<p class="links">
-					<a class="btn primary" href={LINKS.github} rel="me">GitHub</a>
+					<a class="btn primary" href="/blog/">Read the build log</a>
 				</p>
 			</div>
 			<div class="toolbox">
@@ -175,7 +175,9 @@ const fmt = (d: Date) => d.toLocaleDateString('en-GB', { day: 'numeric', month: 
 			if (ok) up++;
 			c.dataset.state = s ? (ok ? 'up' : 'down') : 'unknown';
 			const t = $('.status-text', c);
-			if (t) t.textContent = !s ? 'unknown' : ok ? `healthy · ${s.ms ?? '?'} ms` : 'down';
+			// ms < 0: a container check with no response time (satya-bot has no HTTP endpoint)
+			const healthy = s?.ms != null && s.ms < 0 ? 'running' : `healthy · ${s?.ms ?? '?'} ms`;
+			if (t) t.textContent = !s ? 'unknown' : ok ? healthy : 'down';
 		});
 		if (summary) {
 			summary.dataset.state = up === cards.length ? 'up' : 'down';
@@ -299,7 +301,7 @@ const fmt = (d: Date) => d.toLocaleDateString('en-GB', { day: 'numeric', month: 
 	/* cards */
 	.cards {
 		display: grid;
-		grid-template-columns: repeat(3, 1fr);
+		grid-template-columns: repeat(2, 1fr);
 		gap: 1.2rem;
 		margin-top: 3rem;
 	}
