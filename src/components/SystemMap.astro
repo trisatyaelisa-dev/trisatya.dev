@@ -43,7 +43,7 @@ const path = (y: number) => `M ${NX + 170} 250 C ${NX + 230} 250, ${SX - 70} ${y
 		<path class="wire sso" d={`M ${SX + 220} 100 C ${SX + 300} 100, ${SX + 300} 320, ${SX + 220} 320`} />
 		<text class="note" x={SX + 288} y="160">sign-in</text>
 		<path class="wire mcp" d={`M 1010 320 L ${SX + 220} 320`} />
-		<text class="note accent" x="986" y="312" text-anchor="end">mcp · read-only</text>
+		<text class="note accent" x="1010" y="280">← mcp · read-only tools</text>
 
 		<!-- request packets -->
 		{
@@ -69,7 +69,7 @@ const path = (y: number) => `M ${NX + 170} 250 C ${NX + 230} 250, ${SX - 70} ${y
 			<rect x="250" y="210" width="170" height="80" />
 			<text class="name" x="266" y="238">Cloudflare</text>
 			<text class="sub" x="266" y="258">proxy · tls · ddos</text>
-			<text class="sub accent" x="266" y="276">dns as code · terraform</text>
+			<text class="sub accent" x="266" y="276">terraform dns</text>
 		</g>
 		<g class="node strong">
 			<rect x={NX} y="200" width="170" height="100" />
@@ -116,7 +116,7 @@ const path = (y: number) => `M ${NX + 170} 250 C ${NX + 230} 250, ${SX - 70} ${y
 		padding-block: 1.4rem;
 	}
 	svg {
-		min-width: 820px;
+		min-width: 980px;
 		width: 100%;
 		height: auto;
 		font-family: var(--font-mono), monospace;
@@ -126,7 +126,7 @@ const path = (y: number) => `M ${NX + 170} 250 C ${NX + 230} 250, ${SX - 70} ${y
 		stroke-dasharray: 2 4;
 	}
 	.col-label text {
-		font-size: 10px;
+		font-size: 11.5px;
 		letter-spacing: 0.08em;
 		text-transform: uppercase;
 		fill: var(--text-faint);
@@ -156,7 +156,7 @@ const path = (y: number) => `M ${NX + 170} 250 C ${NX + 230} 250, ${SX - 70} ${y
 		fill: var(--accent);
 	}
 	.note {
-		font-size: 10px;
+		font-size: 12px;
 		fill: var(--text-faint);
 	}
 	.accent {
@@ -187,13 +187,13 @@ const path = (y: number) => `M ${NX + 170} 250 C ${NX + 230} 250, ${SX - 70} ${y
 	}
 	.name {
 		font-family: var(--font-display), sans-serif;
-		font-size: 15px;
+		font-size: 17px;
 		font-weight: 500;
 		letter-spacing: -0.01em;
 		fill: var(--text);
 	}
 	.sub {
-		font-size: 10.5px;
+		font-size: 12.5px;
 		fill: var(--text-muted);
 	}
 	.led {

@@ -170,7 +170,7 @@ canvas {
 	align-items: center;
 	gap: 0.8em;
 	font-family: var(--font-mono), monospace;
-	font-size: 0.72rem;
+	font-size: 0.8rem;
 	letter-spacing: 0.06em;
 	text-transform: uppercase;
 	color: var(--text-muted);
@@ -222,7 +222,7 @@ mark,
 	border: 1px solid var(--line-strong);
 	border-radius: 999px;
 	font-family: var(--font-mono), monospace;
-	font-size: 0.68rem;
+	font-size: 0.75rem;
 	letter-spacing: 0.02em;
 	color: var(--text-muted);
 	white-space: nowrap;
