@@ -251,6 +251,12 @@ mark,
 .rise {
 	animation: rise 0.7s cubic-bezier(0.2, 0.7, 0.2, 1) both;
 }
+.rise.delay-1 {
+	animation-delay: 0.12s;
+}
+.rise.delay-2 {
+	animation-delay: 0.24s;
+}
 @keyframes rise {
 	from {
 		opacity: 0;
@@ -327,6 +333,34 @@ mark,
 	line-height: 1.6;
 	background: #1c1a16 !important;
 	color: #ece6d8;
+}
+/* Prism tokens on the ink panel */
+.prose pre .token.comment,
+.prose pre .token.prolog {
+	color: #8a8376;
+	font-style: italic;
+}
+.prose pre .token.string,
+.prose pre .token.attr-value {
+	color: #b9d38c;
+}
+.prose pre .token.keyword,
+.prose pre .token.builtin,
+.prose pre .token.important {
+	color: #ef7a63;
+}
+.prose pre .token.function,
+.prose pre .token.class-name {
+	color: #e8b453;
+}
+.prose pre .token.number,
+.prose pre .token.boolean,
+.prose pre .token.constant {
+	color: #a9c7e8;
+}
+.prose pre .token.punctuation,
+.prose pre .token.operator {
+	color: #aaa293;
 }
 .prose pre code {
 	padding: 0;

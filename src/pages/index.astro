@@ -31,13 +31,13 @@ const manualPages = MANUAL.reduce((n, c) => n + c.pages, 0);
 				<a class="btn" href="#manual"><svg class="lock" viewBox="0 0 16 16" width="13" height="13" aria-hidden="true"><rect x="3" y="7" width="10" height="7.5" rx="1.2" fill="none" stroke="currentColor" stroke-width="1.5" /><path d="M5.5 7V5a2.5 2.5 0 0 1 5 0v2" fill="none" stroke="currentColor" stroke-width="1.5" /></svg> Read the field manual</a>
 			</p>
 		</div>
-		<div class="hero-rack rise" style="animation-delay:.12s">
+		<div class="hero-rack rise delay-1">
 			<Rack />
 		</div>
 	</section>
 
 	<!-- HOST RECEIPT -->
-	<section class="wrap receipt rise" aria-label="Live host status" style="animation-delay:.24s">
+	<section class="wrap receipt rise delay-2" aria-label="Live host status">
 		<div><span class="k mono">uptime</span><span class="v" data-host="uptime">—</span></div>
 		<div><span class="k mono">memory</span><span class="v" data-host="mem">—</span></div>
 		<div><span class="k mono">containers</span><span class="v" data-host="containers">—</span></div>
