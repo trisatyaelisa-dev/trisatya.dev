@@ -2,6 +2,7 @@
 import { getCollection } from 'astro:content';
 import Pipeline from '../components/Pipeline.astro';
 import Rack from '../components/Rack.astro';
+import ServiceSketch from '../components/ServiceSketch.astro';
 import { LOGBOOK, PERSON, SERVICES, SITE_DESCRIPTION, SITE_TITLE, TOOLBOX } from '../consts';
 import Base from '../layouts/Base.astro';
 
@@ -69,14 +70,15 @@ const logbook = [...LOGBOOK].reverse();
 									<li class="chip">{t}</li>
 								))}
 							</ul>
+							{s.url ? (
+								<a class="host mono" href={s.url} target="_blank" rel="noopener">
+									{s.host} ↗
+								</a>
+							) : (
+								<span class="host mono muted">{s.host}</span>
+							)}
 						</div>
-						{s.url ? (
-							<a class="host mono" href={s.url} target="_blank" rel="noopener">
-								{s.host} ↗
-							</a>
-						) : (
-							<span class="host mono muted">{s.host}</span>
-						)}
+						<ServiceSketch service={s.key} />
 					</li>
 				))
 			}
@@ -338,10 +340,10 @@ const logbook = [...LOGBOOK].reverse();
 	}
 	.spec {
 		display: grid;
-		grid-template-columns: 4.5rem minmax(0, 1fr) auto;
-		gap: 1.2rem;
+		grid-template-columns: 4.5rem minmax(0, 1fr) minmax(0, 340px);
+		gap: 1.6rem;
 		align-items: start;
-		padding: 1.6rem 0;
+		padding: 1.8rem 0;
 		border-bottom: 1px solid var(--line);
 	}
 	.no {
@@ -378,8 +380,9 @@ const logbook = [...LOGBOOK].reverse();
 		margin: 0.9rem 0 0;
 	}
 	.host {
+		display: inline-block;
+		margin-top: 1rem;
 		font-size: 0.82rem;
-		padding-top: 0.2rem;
 		white-space: nowrap;
 	}
 	a.host {
@@ -521,11 +524,12 @@ const logbook = [...LOGBOOK].reverse();
 		.spec {
 			grid-template-columns: 3rem minmax(0, 1fr);
 		}
+		.spec > :global(.sketch) {
+			grid-column: 2;
+			max-width: 420px;
+		}
 		.no {
 			font-size: 2.2rem;
-		}
-		.host {
-			grid-column: 2;
 		}
 	}
 	@media (max-width: 560px) {
