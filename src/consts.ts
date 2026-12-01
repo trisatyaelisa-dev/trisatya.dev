@@ -13,7 +13,7 @@ export const PERSON = {
 		'I build backend systems at work. After hours I run a small cloud of my own, to see what really happens between git push and a page that loads.',
 };
 
-export type ServiceKey = 'grafana' | 'workbench' | 'keycloak' | 'satya-bot' | 'docs';
+export type ServiceKey = 'grafana' | 'workbench' | 'keycloak' | 'satya-bot';
 
 // The machines on the rack. `key` matches services.<key> in /status/status.json.
 export const SERVICES: {
@@ -63,16 +63,6 @@ export const SERVICES: {
 		blurb:
 			'Messages me when a service here goes down or comes back, and answers questions with Claude. It has no tools of its own: it borrows them from workbench over MCP, read-only.',
 		tags: ['Go', 'Claude', 'MCP client', 'SQLite'],
-	},
-	{
-		key: 'docs',
-		name: 'docs',
-		host: 'docs.trisatya.dev',
-		url: 'https://docs.trisatya.dev',
-		role: 'Field manual',
-		blurb:
-			'Everything on this page, written down for someone seeing it for the first time: how each service works, how to deploy, restore and rotate a key, and what broke. A static site behind oauth2-proxy; any account in the realm may read it.',
-		tags: ['Astro Starlight', 'oauth2-proxy', 'OIDC + PKCE'],
 	},
 ];
 
@@ -156,12 +146,6 @@ export const LOGBOOK: { date: string; title: string; text: string; tag: string }
 		tag: 'infra',
 		title: 'DNS becomes code',
 		text: 'The Cloudflare records moved into Terraform, imported without downtime. A new subdomain is now a reviewed one-line change. Nginx got a catch-all, after a fresh subdomain briefly showed the Keycloak sign-in page.',
-	},
-	{
-		date: '2026-12-02',
-		tag: 'docs',
-		title: 'A field manual behind the front door',
-		text: 'docs.trisatya.dev: every service, runbook and incident written up in Bahasa Indonesia, for someone new. oauth2-proxy sends visitors to Keycloak first, and the image is built on the server so the docs never sit in a public registry.',
 	},
 ];
 

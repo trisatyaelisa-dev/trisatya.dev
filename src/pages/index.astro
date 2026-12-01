@@ -49,7 +49,7 @@ const manualPages = MANUAL.reduce((n, c) => n + c.pages, 0);
 	<section id="rack" class="section wrap">
 		<div data-reveal>
 			<p class="eyebrow"><b>01</b> On the rack</p>
-			<h2 class="section-title">Five services, <em>one small VPS.</em></h2>
+			<h2 class="section-title">Four services, <em>one small VPS.</em></h2>
 			<p class="lede">
 				A 2&nbsp;vCPU machine I set up from scratch. The LEDs above are real: every minute the VPS asks each service
 				whether it is healthy and writes the answer to a file this page reads.
@@ -620,10 +620,6 @@ const manualPages = MANUAL.reduce((n, c) => n + c.pages, 0);
 		letter-spacing: 0.1em;
 		padding: 0.05em 0.45em;
 		border: 1px solid var(--line-strong);
-	}
-	.log .tag[data-tag='docs'] {
-		color: var(--ok);
-		border-color: var(--ok);
 	}
 	.log .tag[data-tag='incident'] {
 		color: var(--accent);

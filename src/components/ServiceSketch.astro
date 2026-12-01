@@ -177,65 +177,6 @@ const { service } = Astro.props;
 			</svg>
 		)
 	}
-	{
-		service === 'docs' && (
-			<svg viewBox="0 0 320 200">
-				{/* the docs window: sidebar and page */}
-				<g class="box strong">
-					<rect x="118" y="18" width="190" height="150" rx="3" />
-				</g>
-				<path class="box" d="M118 34 H308" />
-				<text class="label" x="126" y="29">docs.trisatya.dev</text>
-				<path class="grid" d="M170 34 V168" />
-				<g class="side">
-					<rect x="126" y="44" width="36" height="5" />
-					<rect x="126" y="56" width="30" height="5" />
-					<rect x="126" y="68" width="38" height="5" class="on" />
-					<rect x="126" y="80" width="28" height="5" />
-					<rect x="126" y="92" width="34" height="5" />
-				</g>
-				<text class="value" x="180" y="60">Saat ada masalah</text>
-				<g class="lines">
-					<rect x="180" y="72" width="116" height="4" />
-					<rect x="180" y="82" width="104" height="4" />
-					<rect x="180" y="92" width="110" height="4" />
-					<rect x="180" y="110" width="80" height="4" />
-					<rect x="180" y="120" width="96" height="4" />
-				</g>
-				{/* the lock in front of it */}
-				<g class="padlock">
-					<rect x="226" y="132" width="34" height="26" rx="3" />
-					<path d="M233 132 V124 a10 10 0 0 1 20 0 V132" />
-					<circle cx="243" cy="144" r="3" />
-				</g>
-				{/* visitor -> keycloak -> back with a session */}
-				<g class="box">
-					<rect x="12" y="30" width="80" height="30" />
-					<text x="52" y="49" text-anchor="middle">you</text>
-					<rect x="12" y="126" width="80" height="30" />
-					<text x="52" y="145" text-anchor="middle">keycloak</text>
-				</g>
-				<path id="dc-a" class="wire dash" d="M52 60 V 126" />
-				<path id="dc-b" class="wire dash" d="M92 141 C 104 141, 106 50, 118 50" />
-				<g class="token">
-					<rect x="-18" y="-8" width="36" height="16" />
-					<text y="4" text-anchor="middle">login</text>
-					<animateMotion dur="5s" repeatCount="indefinite" calcMode="spline" keyPoints="0;1" keyTimes="0;1" keySplines=".4 0 .2 1">
-						<mpath href="#dc-a" />
-					</animateMotion>
-				</g>
-				<g class="token">
-					<rect x="-18" y="-8" width="36" height="16" />
-					<text y="4" text-anchor="middle">cookie</text>
-					<animateMotion dur="5s" begin="2.5s" repeatCount="indefinite" calcMode="spline" keyPoints="0;1" keyTimes="0;1" keySplines=".4 0 .2 1">
-						<mpath href="#dc-b" />
-					</animateMotion>
-				</g>
-				<text class="note" x="6" y="186">oauth2-proxy checks every request</text>
-				<text class="note red" x="306" y="186" text-anchor="end">realm trisatya only</text>
-			</svg>
-		)
-	}
 </figure>
 
 <style>
@@ -419,24 +360,6 @@ const { service } = Astro.props;
 	}
 	.typing circle:nth-child(3) {
 		animation-delay: 0.4s;
-	}
-	.side rect,
-	.lines rect {
-		fill: var(--line-strong);
-		stroke: none;
-	}
-	.side rect.on {
-		fill: var(--accent);
-	}
-	.padlock rect,
-	.padlock path,
-	.padlock circle {
-		fill: var(--surface);
-		stroke: var(--ink);
-		stroke-width: 1.6;
-	}
-	.padlock circle {
-		fill: var(--ink);
 	}
 	@keyframes march {
 		to {
