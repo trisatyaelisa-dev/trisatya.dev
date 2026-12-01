@@ -13,7 +13,7 @@ export const PERSON = {
 		'I build backend systems at work. After hours I run a small cloud of my own, to see what really happens between git push and a page that loads.',
 };
 
-export type ServiceKey = 'grafana' | 'workbench' | 'keycloak' | 'satya-bot';
+export type ServiceKey = 'grafana' | 'workbench' | 'keycloak' | 'satya-bot' | 'docs';
 
 // The machines on the rack. `key` matches services.<key> in /status/status.json.
 export const SERVICES: {
@@ -64,6 +64,47 @@ export const SERVICES: {
 			'Messages me when a service here goes down or comes back, and answers questions with Claude. It has no tools of its own: it borrows them from workbench over MCP, read-only.',
 		tags: ['Go', 'Claude', 'MCP client', 'SQLite'],
 	},
+	{
+		key: 'docs',
+		name: 'docs',
+		host: 'docs.trisatya.dev',
+		url: 'https://docs.trisatya.dev',
+		role: 'Field manual',
+		blurb:
+			'Everything on this page, written down for someone seeing it for the first time: how each service works, how to deploy, restore and rotate a key, and what broke. A static site behind oauth2-proxy; any account in the realm may read it.',
+		tags: ['Astro Starlight', 'oauth2-proxy', 'OIDC + PKCE'],
+	},
+];
+
+// The layer under the services: not on the rack, but everything stands on it.
+export const FOUNDATION: { title: string; kicker: string; text: string; tags: string[] }[] = [
+	{
+		kicker: 'DNS as code',
+		title: 'Cloudflare, managed by Terraform',
+		text: 'Six proxied records, one line each in a Terraform file. A new subdomain is a commit and a terraform plan, not a click in a dashboard.',
+		tags: ['Terraform', 'cloudflare 5.29'],
+	},
+	{
+		kicker: 'One front door',
+		title: 'Nginx, and only Nginx',
+		text: 'The only process on a public port. TLS from Let’s Encrypt; every container binds to 127.0.0.1; a catch-all refuses hostnames it does not know.',
+		tags: ['Nginx 1.24', 'certbot'],
+	},
+	{
+		kicker: 'Undo for data',
+		title: 'Nightly, restore-tested backups',
+		text: 'Keycloak, Grafana, workbench and the bot, packed with their keys between 03:15 and 03:30 and kept for 14 days. The first three have been restored into a throwaway container to prove it.',
+		tags: ['pg_dump', 'SQLite backup', 'cron'],
+	},
+];
+
+// Chapters of the docs site (docs repo, src/content/docs/*), with page counts.
+export const MANUAL: { title: string; text: string; pages: number }[] = [
+	{ title: 'Mulai di sini', text: 'the big picture in three flows', pages: 1 },
+	{ title: 'Membangun dari nol', text: 'from a bare VPS to this', pages: 4 },
+	{ title: 'Aplikasi', text: 'one page per service, with how to use it', pages: 6 },
+	{ title: 'Operasional', text: 'deploy, DNS, backup, secrets, incidents', pages: 6 },
+	{ title: 'Referensi', text: 'a glossary for the jargon', pages: 1 },
 ];
 
 // What was built, in order. Dates come from the repositories' git history.
@@ -110,6 +151,18 @@ export const LOGBOOK: { date: string; title: string; text: string; tag: string }
 		title: 'Searching the whole web',
 		text: 'Web search through Tavily replaced the bot’s Wikipedia lookups, and /usage now shows what is left of each API quota.',
 	},
+	{
+		date: '2026-12-01',
+		tag: 'infra',
+		title: 'DNS becomes code',
+		text: 'The Cloudflare records moved into Terraform, imported without downtime. A new subdomain is now a reviewed one-line change. Nginx got a catch-all, after a fresh subdomain briefly showed the Keycloak sign-in page.',
+	},
+	{
+		date: '2026-12-02',
+		tag: 'docs',
+		title: 'A field manual behind the front door',
+		text: 'docs.trisatya.dev: every service, runbook and incident written up in Bahasa Indonesia, for someone new. oauth2-proxy sends visitors to Keycloak first, and the image is built on the server so the docs never sit in a public registry.',
+	},
 ];
 
 export const TOOLBOX = [
@@ -124,6 +177,8 @@ export const TOOLBOX = [
 	'MCP',
 	'Docker',
 	'Nginx',
+	'Terraform',
+	'Cloudflare',
 	'GitHub Actions',
 	'Grafana stack',
 ];

@@ -33,6 +33,7 @@ probes="$(
   probe grafana   http://127.0.0.1:3000/api/health '"database": *"ok"'
   probe keycloak  http://127.0.0.1:9100/health/ready '"status": *"UP"'
   probe workbench http://127.0.0.1:8080/.well-known/oauth-protected-resource '"resource"'
+  probe docs      http://127.0.0.1:4180/ping 'OK'
   probe_container satya-bot satya-bot-bot-1
 )"
 containers="$(docker ps -q | wc -l | tr -d ' ')"

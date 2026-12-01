@@ -3,7 +3,7 @@ import { getCollection } from 'astro:content';
 import Pipeline from '../components/Pipeline.astro';
 import Rack from '../components/Rack.astro';
 import ServiceSketch from '../components/ServiceSketch.astro';
-import { LOGBOOK, PERSON, SERVICES, SITE_DESCRIPTION, SITE_TITLE, TOOLBOX } from '../consts';
+import { FOUNDATION, LOGBOOK, MANUAL, PERSON, SERVICES, SITE_DESCRIPTION, SITE_TITLE, TOOLBOX } from '../consts';
 import Base from '../layouts/Base.astro';
 
 const posts = (await getCollection('blog', ({ data }) => !data.draft))
@@ -13,6 +13,7 @@ const fmt = (d: Date) => d.toLocaleDateString('en-GB', { day: 'numeric', month: 
 const logDate = (iso: string) =>
 	new Date(iso + 'T00:00:00Z').toLocaleDateString('en-GB', { day: '2-digit', month: 'short', timeZone: 'UTC' });
 const logbook = [...LOGBOOK].reverse();
+const manualPages = MANUAL.reduce((n, c) => n + c.pages, 0);
 ---
 
 <Base title={SITE_TITLE} description={SITE_DESCRIPTION}>
@@ -27,7 +28,7 @@ const logbook = [...LOGBOOK].reverse();
 			<p class="lede">{PERSON.tagline}</p>
 			<p class="links">
 				<a class="btn ink" href="#rack">What runs here</a>
-				<a class="btn" href="#logbook">Read the logbook</a>
+				<a class="btn" href="#manual"><svg class="lock" viewBox="0 0 16 16" width="13" height="13" aria-hidden="true"><rect x="3" y="7" width="10" height="7.5" rx="1.2" fill="none" stroke="currentColor" stroke-width="1.5" /><path d="M5.5 7V5a2.5 2.5 0 0 1 5 0v2" fill="none" stroke="currentColor" stroke-width="1.5" /></svg> Read the field manual</a>
 			</p>
 		</div>
 		<div class="hero-rack rise" style="animation-delay:.12s">
@@ -48,7 +49,7 @@ const logbook = [...LOGBOOK].reverse();
 	<section id="rack" class="section wrap">
 		<div data-reveal>
 			<p class="eyebrow"><b>01</b> On the rack</p>
-			<h2 class="section-title">Four services, <em>one small VPS.</em></h2>
+			<h2 class="section-title">Five services, <em>one small VPS.</em></h2>
 			<p class="lede">
 				A 2&nbsp;vCPU machine I set up from scratch. The LEDs above are real: every minute the VPS asks each service
 				whether it is healthy and writes the answer to a file this page reads.
@@ -84,6 +85,26 @@ const logbook = [...LOGBOOK].reverse();
 			}
 		</ol>
 		<p class="note mono">Web services sit behind Keycloak, so their links open a sign-in page. satya-bot only answers my own chat.</p>
+
+		<div class="floor" data-reveal>
+			<p class="floor-label mono"><span>beneath the rack</span></p>
+			<ul class="floor-grid">
+				{
+					FOUNDATION.map((f) => (
+						<li>
+							<p class="k mono">{f.kicker}</p>
+							<h3>{f.title}</h3>
+							<p>{f.text}</p>
+							<ul class="tags">
+								{f.tags.map((t) => (
+									<li class="chip">{t}</li>
+								))}
+							</ul>
+						</li>
+					))
+				}
+			</ul>
+		</div>
 	</section>
 
 	<!-- LOGBOOK -->
@@ -125,11 +146,43 @@ const logbook = [...LOGBOOK].reverse();
 		<Pipeline />
 	</section>
 
+	<!-- FIELD MANUAL -->
+	<section id="manual" class="section wrap">
+		<div class="manual" data-reveal>
+			<div class="manual-copy">
+				<p class="eyebrow"><b>04</b> Field manual</p>
+				<h2 class="section-title">Everything here, <em>written down.</em></h2>
+				<p class="lede">
+					If I disappeared for a month, could someone else keep this running? The manual is my answer:
+					{manualPages}&nbsp;pages in Bahasa Indonesia, written for an intern seeing the system for the first time.
+				</p>
+				<p class="links">
+					<a class="btn ink big" href="https://docs.trisatya.dev"><svg class="lock" viewBox="0 0 16 16" width="13" height="13" aria-hidden="true"><rect x="3" y="7" width="10" height="7.5" rx="1.2" fill="none" stroke="currentColor" stroke-width="1.5" /><path d="M5.5 7V5a2.5 2.5 0 0 1 5 0v2" fill="none" stroke="currentColor" stroke-width="1.5" /></svg> Open docs.trisatya.dev <span aria-hidden="true">→</span></a>
+				</p>
+				<p class="note mono">Private. You will be asked to sign in with Keycloak (realm trisatya).</p>
+			</div>
+			<ol class="toc">
+				{
+					MANUAL.map((c, i) => (
+						<li>
+							<span class="toc-n mono">{String(i + 1).padStart(2, '0')}</span>
+							<span class="toc-t">
+								<b>{c.title}</b>
+								<span>{c.text}</span>
+							</span>
+							<span class="toc-p mono">{c.pages} p.</span>
+						</li>
+					))
+				}
+			</ol>
+		</div>
+	</section>
+
 	<!-- WRITING -->
 	<section id="writing" class="section wrap">
 		<div class="head-row" data-reveal>
 			<div>
-				<p class="eyebrow"><b>04</b> Writing</p>
+				<p class="eyebrow"><b>05</b> Writing</p>
 				<h2 class="section-title">Notes from the build.</h2>
 			</div>
 			<a class="btn" href="/blog/">All posts →</a>
@@ -154,7 +207,7 @@ const logbook = [...LOGBOOK].reverse();
 	<!-- ABOUT -->
 	<section id="about" class="section wrap about">
 		<div data-reveal>
-			<p class="eyebrow"><b>05</b> About</p>
+			<p class="eyebrow"><b>06</b> About</p>
 			<h2 class="section-title">I like systems <em>I can see inside.</em></h2>
 		</div>
 		<div class="about-grid" data-reveal>
@@ -299,6 +352,20 @@ const logbook = [...LOGBOOK].reverse();
 		background: var(--ink);
 		color: var(--bg);
 	}
+	.btn :global(.lock) {
+		margin-right: 0.5em;
+	}
+	.btn.big {
+		padding: 0.9rem 1.3rem;
+		font-size: 0.95rem;
+	}
+	.btn.big span {
+		margin-left: 0.6em;
+		transition: transform 0.15s;
+	}
+	.btn.big:hover span {
+		transform: translateX(3px);
+	}
 
 	/* receipt strip: torn paper with a perforated top edge */
 	.receipt {
@@ -402,6 +469,122 @@ const logbook = [...LOGBOOK].reverse();
 		color: var(--text-faint);
 	}
 
+	/* beneath the rack */
+	.floor {
+		margin-top: clamp(3rem, 6vw, 4.5rem);
+	}
+	.floor-label {
+		display: flex;
+		align-items: center;
+		gap: 1rem;
+		margin: 0 0 1.4rem;
+		font-size: 0.72rem;
+		text-transform: uppercase;
+		letter-spacing: 0.14em;
+		color: var(--text-faint);
+	}
+	.floor-label::before,
+	.floor-label::after {
+		content: '';
+		flex: 1;
+		border-top: 1px dashed var(--line-strong);
+	}
+	.floor-grid {
+		display: grid;
+		grid-template-columns: repeat(3, minmax(0, 1fr));
+		gap: 1px;
+		list-style: none;
+		margin: 0;
+		padding: 0;
+		background: var(--line);
+		border: 1px solid var(--line);
+	}
+	.floor-grid > li {
+		display: flex;
+		flex-direction: column;
+		padding: 1.3rem 1.3rem 1.4rem;
+		background: var(--bg-raise);
+		transition: background 0.2s;
+	}
+	.floor-grid > li:hover {
+		background: var(--surface);
+	}
+	.floor-grid .k {
+		margin: 0;
+		color: var(--accent);
+	}
+	.floor-grid h3 {
+		font-size: 1.45rem;
+		margin-top: 0.35rem;
+		text-wrap: balance;
+	}
+	.floor-grid p:not(.k) {
+		margin: 0.5rem 0 0;
+		color: var(--text-muted);
+		font-size: 0.95rem;
+		flex: 1;
+	}
+
+	/* field manual: a binder page with a table of contents */
+	.manual {
+		display: grid;
+		grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+		gap: clamp(2rem, 5vw, 4rem);
+		align-items: center;
+		padding: clamp(1.6rem, 4vw, 3rem);
+		background: var(--surface);
+		border: 1px solid var(--line-strong);
+		box-shadow: 8px 8px 0 var(--surface-2);
+		position: relative;
+	}
+	/* binder holes along the left edge */
+	.manual::before {
+		content: '';
+		position: absolute;
+		left: 12px;
+		top: 18%;
+		bottom: 18%;
+		width: 10px;
+		background: radial-gradient(circle, var(--bg) 4px, var(--line-strong) 4.5px, transparent 5px) 0 0 / 10px 33.3%
+			repeat-y;
+	}
+	.manual .note {
+		margin-top: 0.9rem;
+	}
+	.toc {
+		list-style: none;
+		margin: 0;
+		padding: 0;
+		border-top: 2px solid var(--ink);
+	}
+	.toc li {
+		display: grid;
+		grid-template-columns: 2.4rem minmax(0, 1fr) auto;
+		gap: 0.8rem;
+		align-items: baseline;
+		padding: 0.85rem 0;
+		border-bottom: 1px dotted var(--line-strong);
+	}
+	.toc-n {
+		font-size: 0.75rem;
+		color: var(--accent);
+	}
+	.toc-t b {
+		display: block;
+		font-family: var(--font-display), serif;
+		font-weight: 400;
+		font-size: 1.35rem;
+		line-height: 1.15;
+	}
+	.toc-t span {
+		color: var(--text-muted);
+		font-size: 0.9rem;
+	}
+	.toc-p {
+		font-size: 0.75rem;
+		color: var(--text-faint);
+	}
+
 	/* logbook */
 	.log {
 		list-style: none;
@@ -437,6 +620,10 @@ const logbook = [...LOGBOOK].reverse();
 		letter-spacing: 0.1em;
 		padding: 0.05em 0.45em;
 		border: 1px solid var(--line-strong);
+	}
+	.log .tag[data-tag='docs'] {
+		color: var(--ok);
+		border-color: var(--ok);
 	}
 	.log .tag[data-tag='incident'] {
 		color: var(--accent);
@@ -508,7 +695,9 @@ const logbook = [...LOGBOOK].reverse();
 
 	@media (max-width: 960px) {
 		.hero,
-		.about-grid {
+		.about-grid,
+		.manual,
+		.floor-grid {
 			grid-template-columns: 1fr;
 		}
 		.receipt {
