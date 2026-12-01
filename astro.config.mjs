@@ -15,23 +15,17 @@ export default defineConfig({
 	// Self-hosted at build time by Astro's fonts API (no request to Google at runtime).
 	fonts: [
 		{
+			// one grotesk for everything; width and weight do the hierarchy
 			provider: fontProviders.google(),
-			name: 'Instrument Serif',
+			name: 'Instrument Sans',
 			cssVariable: '--font-display',
-			weights: [400],
-			styles: ['normal', 'italic'],
-			fallbacks: ['Georgia', 'serif'],
-		},
-		{
-			provider: fontProviders.google(),
-			name: 'IBM Plex Sans',
-			cssVariable: '--font-body',
 			weights: [400, 500, 600],
-			fallbacks: ['system-ui', 'sans-serif'],
+			styles: ['normal', 'italic'],
+			fallbacks: ['Helvetica Neue', 'Arial', 'sans-serif'],
 		},
 		{
 			provider: fontProviders.google(),
-			name: 'IBM Plex Mono',
+			name: 'JetBrains Mono',
 			cssVariable: '--font-mono',
 			weights: [400, 500],
 			fallbacks: ['ui-monospace', 'monospace'],

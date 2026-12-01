@@ -1,0 +1,468 @@
+---
+// The VPS as a small isometric model: one slab, one block per service, and
+// the Cloudflare edge as a sheet above it. Requests fall through the edge,
+// land on Nginx and hop to a service. Each block's LED follows the live
+// status that the home page reads every 30 s (it dispatches a `status` event).
+// Without WebGL, or with reduced motion, the legend below still shows status.
+import { SERVICES } from '../consts';
+
+const units = [...SERVICES.map((s) => ({ key: s.key as string, name: s.name, host: s.host })), { key: 'site', name: 'nginx', host: 'trisatya.dev · this page' }];
+---
+
+<figure class="hero3d" aria-label="A 3D model of the VPS and its services, with live status">
+	<div class="stage" data-stage>
+		<canvas data-canvas aria-hidden="true"></canvas>
+		<p class="hud tl mono"><span class="dot" id="hud-dot" data-state="unknown"></span><span id="hud-text">reading status…</span></p>
+		<p class="hud tr mono">vps · 2 vCPU · Singapore</p>
+		<p class="hud bl mono">drag to look around</p>
+	</div>
+	<ol class="legend">
+		{
+			units.map((u) => (
+				<li data-unit={u.key === 'site' ? undefined : u.key} data-state={u.key === 'site' ? 'up' : 'unknown'}>
+					<span class="dot" />
+					<span class="n">{u.name}</span>
+					<span class="ms mono" data-ms={u.key === 'site' ? undefined : u.key}>
+						{u.key === 'site' ? 'ok' : '…'}
+					</span>
+				</li>
+			))
+		}
+	</ol>
+</figure>
+
+<script>
+	// three.js (~135 KB gzipped) loads only when the model scrolls into view.
+	import type * as T from 'three';
+	type Three = typeof import('three');
+	let THREE: Three;
+
+	type Svc = { ok: boolean; ms?: number };
+	type UnitKey = 'keycloak' | 'grafana' | 'workbench' | 'satya-bot' | 'site';
+
+	const stage = document.querySelector<HTMLElement>('[data-stage]');
+	const canvas = document.querySelector<HTMLCanvasElement>('[data-canvas]');
+	const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+	function css(name: string) {
+		return getComputedStyle(document.documentElement).getPropertyValue(name).trim();
+	}
+
+	function start(stage: HTMLElement, canvas: HTMLCanvasElement) {
+		let renderer: T.WebGLRenderer;
+		try {
+			renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true });
+		} catch {
+			stage.classList.add('no-gl');
+			return;
+		}
+		renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+
+		const scene = new THREE.Scene();
+		const camera = new THREE.OrthographicCamera(-1, 1, 1, -1, 0.1, 100);
+		camera.position.set(11, 9.5, 11);
+		camera.lookAt(0, 1.6, 0);
+
+		const world = new THREE.Group();
+		scene.add(world);
+
+		scene.add(new THREE.HemisphereLight(0xffffff, 0x666666, 1.9));
+		const sun = new THREE.DirectionalLight(0xffffff, 2.2);
+		sun.position.set(6, 12, 4);
+		scene.add(sun);
+
+		// ---------- palette (follows light/dark) ----------
+		const mats = {
+			slab: new THREE.MeshStandardMaterial({ roughness: 0.92, metalness: 0 }),
+			block: new THREE.MeshStandardMaterial({ roughness: 0.85, metalness: 0 }),
+			edge: new THREE.LineBasicMaterial({ transparent: true }),
+			faint: new THREE.LineBasicMaterial({ transparent: true }),
+			accent: new THREE.MeshBasicMaterial(),
+			accentLine: new THREE.LineBasicMaterial({ transparent: true }),
+			sheet: new THREE.MeshBasicMaterial({ transparent: true, side: THREE.DoubleSide, depthWrite: false }),
+			dash: new THREE.LineDashedMaterial({ dashSize: 0.12, gapSize: 0.12, transparent: true }),
+		};
+		function paint() {
+			const dark = matchMedia('(prefers-color-scheme: dark)').matches;
+			mats.slab.color.set(dark ? '#1b1b19' : '#dddcd5');
+			mats.block.color.set(dark ? '#2b2b28' : '#fdfcf9');
+			mats.edge.color.set(css('--text') || '#111');
+			mats.edge.opacity = dark ? 0.8 : 0.85;
+			mats.faint.color.set(css('--text') || '#111');
+			mats.faint.opacity = dark ? 0.16 : 0.16;
+			const accent = css('--accent') || '#ff4f00';
+			mats.accent.color.set(accent);
+			mats.accentLine.color.set(accent);
+			mats.accentLine.opacity = 0.9;
+			mats.sheet.color.set(accent);
+			mats.sheet.opacity = dark ? 0.07 : 0.06;
+			mats.dash.color.set(css('--text') || '#111');
+			mats.dash.opacity = 0.3;
+			labels.forEach((l) => l.draw());
+		}
+
+		function outline(geo: T.BufferGeometry, mat: T.LineBasicMaterial) {
+			return new THREE.LineSegments(new THREE.EdgesGeometry(geo), mat);
+		}
+
+		// ---------- slab with a fine grid ----------
+		const SLAB = { w: 10, d: 7, h: 0.4 };
+		const slabGeo = new THREE.BoxGeometry(SLAB.w, SLAB.h, SLAB.d);
+		const slab = new THREE.Mesh(slabGeo, mats.slab);
+		slab.position.y = -SLAB.h / 2;
+		slab.add(outline(slabGeo, mats.edge));
+		world.add(slab);
+
+		const grid: number[] = [];
+		for (let x = -SLAB.w / 2 + 0.5; x < SLAB.w / 2; x += 0.5) grid.push(x, 0.002, -SLAB.d / 2, x, 0.002, SLAB.d / 2);
+		for (let z = -SLAB.d / 2 + 0.5; z < SLAB.d / 2; z += 0.5) grid.push(-SLAB.w / 2, 0.002, z, SLAB.w / 2, 0.002, z);
+		const gridGeo = new THREE.BufferGeometry();
+		gridGeo.setAttribute('position', new THREE.Float32BufferAttribute(grid, 3));
+		world.add(new THREE.LineSegments(gridGeo, mats.faint));
+
+		// ---------- labels: flat text printed on the slab ----------
+		const labels: { draw: () => void }[] = [];
+		function label(text: string, x: number, z: number, size = 0.46, accent = false) {
+			const c = document.createElement('canvas');
+			const ctx = c.getContext('2d')!;
+			const scale = 4;
+			const font = `500 ${24 * scale}px ${css('--font-mono') || 'monospace'}`;
+			ctx.font = font;
+			c.width = Math.ceil(ctx.measureText(text).width + 8 * scale);
+			c.height = 34 * scale;
+			const tex = new THREE.CanvasTexture(c);
+			tex.anisotropy = 4;
+			const mat = new THREE.MeshBasicMaterial({ map: tex, transparent: true, depthWrite: false });
+			const h = size;
+			const w = (c.width / c.height) * h;
+			const mesh = new THREE.Mesh(new THREE.PlaneGeometry(w, h), mat);
+			mesh.rotation.x = -Math.PI / 2;
+			mesh.position.set(x + w / 2, 0.01, z);
+			world.add(mesh);
+			const draw = () => {
+				ctx.clearRect(0, 0, c.width, c.height);
+				ctx.font = font;
+				ctx.textBaseline = 'middle';
+				ctx.fillStyle = accent ? css('--accent') : css('--text-muted');
+				ctx.fillText(text, 2 * scale, c.height / 2);
+				tex.needsUpdate = true;
+			};
+			labels.push({ draw });
+			return mesh;
+		}
+
+		// ---------- one block per service ----------
+		const spec: Record<UnitKey, { x: number; z: number; h: number; w?: number; d?: number; name: string }> = {
+			keycloak: { x: -3.2, z: -1.6, h: 1.7, name: 'keycloak' },
+			grafana: { x: -0.6, z: -1.6, h: 1.25, name: 'grafana' },
+			workbench: { x: 2.2, z: -1.6, h: 2.4, w: 1.9, name: 'workbench' },
+			'satya-bot': { x: 2.4, z: 1.6, h: 0.75, w: 1.2, d: 1.2, name: 'satya-bot' },
+			site: { x: -1.9, z: 1.6, h: 0.55, w: 2.6, d: 1.2, name: 'nginx' },
+		};
+		const leds = new Map<UnitKey, T.MeshBasicMaterial>();
+		const tops = new Map<UnitKey, T.Vector3>();
+		for (const [key, s] of Object.entries(spec) as [UnitKey, (typeof spec)[UnitKey]][]) {
+			const w = s.w ?? 1.5;
+			const d = s.d ?? 1.5;
+			const geo = new THREE.BoxGeometry(w, s.h, d);
+			const block = new THREE.Mesh(geo, mats.block);
+			block.position.set(s.x, s.h / 2, s.z);
+			block.add(outline(geo, mats.edge));
+			// rack-like vents on the front face
+			for (let i = 1; i <= 3; i++) {
+				const y = -s.h / 2 + (s.h * i) / 4;
+				const vent = new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(-w / 2 + 0.18, y, d / 2 + 0.002), new THREE.Vector3(w / 2 - 0.45, y, d / 2 + 0.002)]);
+				block.add(new THREE.Line(vent, mats.faint));
+			}
+			const led = new THREE.MeshBasicMaterial({ color: css('--text-faint') });
+			const ledMesh = new THREE.Mesh(new THREE.BoxGeometry(0.2, 0.2, 0.03), led);
+			ledMesh.position.set(w / 2 - 0.25, s.h / 2 - 0.22, d / 2 + 0.012);
+			block.add(ledMesh);
+			leds.set(key, led);
+			world.add(block);
+			tops.set(key, new THREE.Vector3(s.x, s.h + 0.05, s.z));
+			label(s.name, s.x - w / 2, s.z + d / 2 + 0.38);
+		}
+
+		// floor wiring from nginx to every service
+		const wires: number[] = [];
+		const hub = new THREE.Vector3(spec.site.x, 0.004, spec.site.z);
+		for (const key of ['keycloak', 'grafana', 'workbench', 'satya-bot'] as UnitKey[]) {
+			const t = tops.get(key)!;
+			wires.push(hub.x, 0.004, hub.z, hub.x, 0.004, t.z + 0.9, hub.x, 0.004, t.z + 0.9, t.x, 0.004, t.z + 0.9, t.x, 0.004, t.z + 0.9, t.x, 0.004, t.z + 0.75);
+		}
+		const wireGeo = new THREE.BufferGeometry();
+		wireGeo.setAttribute('position', new THREE.Float32BufferAttribute(wires, 3));
+		world.add(new THREE.LineSegments(wireGeo, mats.edge));
+
+		// ---------- the Cloudflare edge: a sheet above everything ----------
+		const SHEET_Y = 4.3;
+		const sheetGeo = new THREE.PlaneGeometry(SLAB.w, SLAB.d);
+		const sheet = new THREE.Mesh(sheetGeo, mats.sheet);
+		sheet.rotation.x = -Math.PI / 2;
+		sheet.position.y = SHEET_Y;
+		sheet.add(outline(sheetGeo, mats.accentLine));
+		world.add(sheet);
+		const edgeLabel = label('cloudflare edge · terraform dns', -SLAB.w / 2 + 0.25, -SLAB.d / 2 + 0.45, 0.42, true);
+		edgeLabel.position.y = SHEET_Y + 0.01;
+		// corner posts that tie the sheet to the slab
+		const posts: number[] = [];
+		for (const [x, z] of [
+			[-1, -1],
+			[1, -1],
+			[1, 1],
+			[-1, 1],
+		])
+			posts.push((x * SLAB.w) / 2, 0, (z * SLAB.d) / 2, (x * SLAB.w) / 2, SHEET_Y, (z * SLAB.d) / 2);
+		const postGeo = new THREE.BufferGeometry();
+		postGeo.setAttribute('position', new THREE.Float32BufferAttribute(posts, 3));
+		const postLines = new THREE.LineSegments(postGeo, mats.dash);
+		postLines.computeLineDistances();
+		world.add(postLines);
+
+		// ---------- requests ----------
+		const packetGeo = new THREE.BoxGeometry(0.14, 0.14, 0.14);
+		const targets: UnitKey[] = ['keycloak', 'grafana', 'workbench', 'workbench', 'grafana', 'satya-bot'];
+		const packets: { mesh: T.Mesh; curve: T.CatmullRomCurve3; t: number; speed: number }[] = [];
+		function spawn() {
+			const target = tops.get(targets[Math.floor(Math.random() * targets.length)])!;
+			const entry = new THREE.Vector3(spec.site.x + (Math.random() - 0.5) * 2, SHEET_Y + 2.2, spec.site.z + (Math.random() - 0.5) * 0.8);
+			const through = new THREE.Vector3(entry.x, SHEET_Y, entry.z);
+			const nginx = tops.get('site')!.clone().add(new THREE.Vector3(0, 0.1, 0));
+			const mid = nginx.clone().lerp(target, 0.5).add(new THREE.Vector3(0, 1.4, 0));
+			const curve = new THREE.CatmullRomCurve3([entry, through, nginx, mid, target.clone().add(new THREE.Vector3(0, 0.1, 0))], false, 'centripetal');
+			const mesh = new THREE.Mesh(packetGeo, mats.accent);
+			world.add(mesh);
+			packets.push({ mesh, curve, t: 0, speed: 0.16 + Math.random() * 0.08 });
+		}
+
+		// ---------- status ----------
+		let ok = css('--ok');
+		let down = css('--down');
+		let unknown = css('--text-faint');
+		function applyStatus(services?: Record<string, Svc>) {
+			ok = css('--ok');
+			down = css('--down');
+			unknown = css('--text-faint');
+			for (const [key, mat] of leds) {
+				if (key === 'site') {
+					mat.color.set(ok);
+					continue;
+				}
+				const s = services?.[key];
+				mat.color.set(!services || !s ? unknown : s.ok ? ok : down);
+			}
+		}
+		addEventListener('status', (e) => applyStatus((e as CustomEvent).detail?.services));
+
+		// ---------- size ----------
+		function resize() {
+			const { width, height } = stage.getBoundingClientRect();
+			renderer.setSize(width, height, false);
+			const aspect = width / height;
+			const view = width < 560 ? 6.8 : 5.7;
+			camera.left = -view * aspect;
+			camera.right = view * aspect;
+			camera.top = view;
+			camera.bottom = -view;
+			camera.updateProjectionMatrix();
+		}
+		new ResizeObserver(resize).observe(stage);
+		resize();
+
+		// ---------- look around: drag or pointer parallax ----------
+		let targetRot = 0;
+		let rot = 0;
+		let tilt = 0;
+		let targetTilt = 0;
+		let dragging = false;
+		let lastX = 0;
+		stage.addEventListener('pointerdown', (e) => {
+			dragging = true;
+			lastX = e.clientX;
+			stage.setPointerCapture(e.pointerId);
+		});
+		stage.addEventListener('pointerup', () => (dragging = false));
+		stage.addEventListener('pointermove', (e) => {
+			const r = stage.getBoundingClientRect();
+			targetTilt = ((e.clientY - r.top) / r.height - 0.5) * 0.12;
+			if (dragging) {
+				targetRot += (e.clientX - lastX) * 0.006;
+				lastX = e.clientX;
+			} else if (e.pointerType === 'mouse') {
+				targetRot = ((e.clientX - r.left) / r.width - 0.5) * 0.35;
+			}
+		});
+
+		// ---------- loop, only while visible ----------
+		let visible = true;
+		new IntersectionObserver(([e]) => (visible = e.isIntersecting)).observe(stage);
+		let last = performance.now();
+		let spawnIn = 0;
+		function frame(now = performance.now()) {
+			const dt = Math.min((now - last) / 1000, 0.05);
+			last = now;
+			if (visible && !document.hidden) {
+				rot += (targetRot - rot) * 0.06;
+				tilt += (targetTilt - tilt) * 0.06;
+				world.rotation.y = rot;
+				world.rotation.x = tilt;
+				spawnIn -= dt;
+				if (spawnIn <= 0 && packets.length < 9) {
+					spawn();
+					spawnIn = 0.55 + Math.random() * 0.5;
+				}
+				for (let i = packets.length - 1; i >= 0; i--) {
+					const p = packets[i];
+					p.t += dt * p.speed;
+					if (p.t >= 1) {
+						world.remove(p.mesh);
+						packets.splice(i, 1);
+						continue;
+					}
+					p.curve.getPointAt(p.t, p.mesh.position);
+					p.mesh.rotation.y += dt * 2;
+				}
+				renderer.render(scene, camera);
+			}
+			requestAnimationFrame(frame);
+		}
+
+		document.fonts.ready.then(() => {
+			paint();
+			applyStatus(lastStatus);
+			matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => {
+				paint();
+				applyStatus(lastStatus);
+			});
+			if (reduced) {
+				renderer.render(scene, camera);
+				addEventListener('status', () => renderer.render(scene, camera));
+				new ResizeObserver(() => renderer.render(scene, camera)).observe(stage);
+			} else {
+				frame();
+			}
+			stage.classList.add('ready');
+		});
+	}
+
+	let lastStatus: Record<string, Svc> | undefined;
+	addEventListener('status', (e) => (lastStatus = (e as CustomEvent).detail?.services));
+	if (stage && canvas) {
+		const io = new IntersectionObserver(
+			async ([e]) => {
+				if (!e.isIntersecting) return;
+				io.disconnect();
+				try {
+					THREE = await import('three');
+				} catch {
+					stage.classList.add('no-gl');
+					return;
+				}
+				start(stage, canvas);
+			},
+			{ rootMargin: '200px' },
+		);
+		io.observe(stage);
+	}
+</script>
+
+<style>
+	.hero3d {
+		margin: 0;
+	}
+	.stage {
+		position: relative;
+		aspect-ratio: 5 / 4;
+		border: 1px solid var(--line);
+		border-radius: 3px;
+		background:
+			radial-gradient(120% 90% at 50% 0%, color-mix(in srgb, var(--accent) 7%, transparent), transparent 60%),
+			var(--bg-raise);
+		overflow: hidden;
+		cursor: grab;
+		touch-action: pan-y;
+	}
+	.stage:active {
+		cursor: grabbing;
+	}
+	canvas {
+		position: absolute;
+		inset: 0;
+		width: 100%;
+		height: 100%;
+		opacity: 0;
+		transition: opacity 1.2s var(--ease);
+	}
+	.stage:global(.ready) canvas {
+		opacity: 1;
+	}
+	.hud {
+		position: absolute;
+		margin: 0;
+		display: flex;
+		align-items: center;
+		gap: 0.55em;
+		font-size: 0.68rem;
+		letter-spacing: 0.04em;
+		text-transform: uppercase;
+		color: var(--text-muted);
+		pointer-events: none;
+	}
+	.tl {
+		top: 14px;
+		left: 16px;
+	}
+	.tr {
+		top: 14px;
+		right: 16px;
+	}
+	.bl {
+		bottom: 12px;
+		left: 16px;
+		color: var(--text-faint);
+	}
+	.legend {
+		list-style: none;
+		margin: 0;
+		padding: 0;
+		display: grid;
+		grid-template-columns: repeat(5, minmax(0, 1fr));
+		border-left: 1px solid var(--line);
+	}
+	.legend li {
+		display: grid;
+		grid-template-columns: auto 1fr;
+		grid-template-areas: 'dot n' 'ms ms';
+		align-items: center;
+		gap: 0.15rem 0.5rem;
+		padding: 0.75rem 0.8rem;
+		border-right: 1px solid var(--line);
+		border-bottom: 1px solid var(--line);
+	}
+	.legend .dot {
+		grid-area: dot;
+	}
+	.legend .n {
+		grid-area: n;
+		font-size: 0.88rem;
+		font-weight: 500;
+		white-space: nowrap;
+		overflow: hidden;
+		text-overflow: ellipsis;
+	}
+	.legend .ms {
+		grid-area: ms;
+		font-size: 0.7rem;
+		color: var(--text-muted);
+	}
+	@media (max-width: 560px) {
+		.legend {
+			grid-template-columns: repeat(3, minmax(0, 1fr));
+		}
+		.bl,
+		.tr {
+			display: none;
+		}
+	}
+</style>

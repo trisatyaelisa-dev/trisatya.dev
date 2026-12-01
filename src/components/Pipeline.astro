@@ -1,12 +1,13 @@
 ---
-// How every repo ships, written like a runbook page.
+// How every repo ships: six stages on one track, with the rollback loop
+// drawn back from verify to the last good commit.
 const steps = [
-	{ cmd: 'git push', text: 'to main. That is the only way anything reaches the server.' },
-	{ cmd: 'check', text: 'tests, shellcheck, compose config, nginx -t. A red step stops here.' },
-	{ cmd: 'build', text: 'a Docker image to ghcr.io, tagged with the commit SHA. Heavy layers first, so a code change rebuilds only the small ones.' },
-	{ cmd: 'deploy', text: 'SSH with a key that can run exactly one script, deploy.sh, and nothing else.' },
-	{ cmd: 'verify', text: 'health check. If it fails, the server checks out the previous commit and starts that again.', rollback: true },
-	{ cmd: 'serve', text: 'behind Nginx and Let’s Encrypt, with Cloudflare in front.' },
+	{ cmd: 'push', text: 'to main. The only way anything reaches the server.' },
+	{ cmd: 'check', text: 'tests, shellcheck, compose config, nginx -t.' },
+	{ cmd: 'build', text: 'an image tagged with the commit SHA, heavy layers first.' },
+	{ cmd: 'deploy', text: 'over SSH, with a key that can run one script and nothing else.' },
+	{ cmd: 'verify', text: 'health check. On failure, back to the previous commit.', rollback: true },
+	{ cmd: 'serve', text: 'behind Nginx and Cloudflare.' },
 ];
 
 const facts = [
@@ -17,19 +18,20 @@ const facts = [
 ];
 ---
 
-<div class="runbook" data-reveal>
-	<ol class="steps">
+<div class="pipe" data-reveal>
+	<ol class="track">
 		{
 			steps.map((s, i) => (
-				<li class:list={['step', { rollback: s.rollback }]}>
+				<li class:list={['stage', { rollback: s.rollback }]}>
 					<span class="n mono">{String(i + 1).padStart(2, '0')}</span>
+					<span class="node" />
 					<code class="cmd">{s.cmd}</code>
 					<p>{s.text}</p>
-					{s.rollback && <span class="stamp mono">↺ auto-rollback</span>}
 				</li>
 			))
 		}
 	</ol>
+	<p class="loop mono"><span class="arc" aria-hidden="true"></span>verify fails → reset to the last good commit → start it again</p>
 
 	<dl class="facts">
 		{
@@ -44,101 +46,125 @@ const facts = [
 </div>
 
 <style>
-	.runbook {
-		margin-top: 2.6rem;
-		display: grid;
-		grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr);
-		gap: clamp(2rem, 5vw, 4rem);
-		align-items: start;
+	.pipe {
+		margin-top: clamp(2.6rem, 5vw, 4.5rem);
 	}
-	.steps {
+	.track {
 		list-style: none;
 		margin: 0;
 		padding: 0;
-		border-left: 1px solid var(--line-strong);
-	}
-	.step {
-		position: relative;
 		display: grid;
-		grid-template-columns: 3rem minmax(0, 1fr);
-		column-gap: 0.4rem;
-		padding: 0.9rem 0 0.9rem 1.2rem;
-		border-bottom: 1px dashed var(--line);
+		grid-template-columns: repeat(6, minmax(0, 1fr));
+		position: relative;
 	}
-	.step::before {
+	/* the rail, with a light that runs along it */
+	.track::before,
+	.track::after {
 		content: '';
 		position: absolute;
-		left: -5px;
-		top: 1.35rem;
-		width: 9px;
-		height: 9px;
-		border-radius: 50%;
-		background: var(--bg);
-		border: 1px solid var(--ink);
+		top: 39px;
+		left: 0;
+		right: 0;
+		height: 1px;
+		background: var(--line-strong);
+	}
+	.track::after {
+		right: auto;
+		width: 18%;
+		background: linear-gradient(90deg, transparent, var(--accent), transparent);
+		animation: run 4.8s var(--ease) infinite;
+	}
+	@keyframes run {
+		from {
+			transform: translateX(-100%);
+		}
+		to {
+			transform: translateX(560%);
+		}
+	}
+	.stage {
+		position: relative;
+		padding-right: 1.2rem;
 	}
 	.n {
-		grid-row: span 2;
-		font-size: 0.74rem;
+		font-size: 0.7rem;
 		color: var(--text-faint);
-		padding-top: 0.3rem;
+	}
+	.node {
+		display: block;
+		width: 11px;
+		height: 11px;
+		margin: 14px 0 18px;
+		border-radius: 50%;
+		background: var(--bg);
+		border: 1.5px solid var(--text);
+		position: relative;
+		z-index: 1;
+	}
+	.rollback .node {
+		border-color: var(--accent);
+		background: var(--accent);
 	}
 	.cmd {
-		font-size: 0.95rem;
+		display: block;
+		font-size: clamp(1.3rem, 2vw, 1.75rem);
+		font-family: var(--font-display), sans-serif;
 		font-weight: 500;
+		letter-spacing: -0.03em;
 	}
-	.step p {
-		margin: 0.2rem 0 0;
+	.stage p {
+		margin: 0.5rem 0 0;
+		font-size: 0.92rem;
 		color: var(--text-muted);
-		font-size: 0.95rem;
+		max-width: 22ch;
 	}
-	.step.rollback::before {
-		background: var(--accent);
-		border-color: var(--accent);
-	}
-	.stamp {
-		position: absolute;
-		right: 0;
-		top: 0.8rem;
-		padding: 0.15em 0.5em;
-		border: 1.5px solid var(--accent);
+	.loop {
+		display: flex;
+		align-items: center;
+		gap: 0.8rem;
+		margin: 2rem 0 0;
+		font-size: 0.74rem;
 		color: var(--accent);
-		font-size: 0.68rem;
-		text-transform: uppercase;
-		letter-spacing: 0.08em;
-		transform: rotate(-4deg);
+	}
+	.arc {
+		width: 34px;
+		height: 14px;
+		border: 1.5px solid var(--accent);
+		border-top: 0;
+		border-radius: 0 0 18px 18px;
 	}
 	.facts {
-		margin: 0;
 		display: grid;
-		gap: 0;
-		border-top: 2px solid var(--ink);
+		grid-template-columns: repeat(4, minmax(0, 1fr));
+		margin: clamp(3rem, 6vw, 5rem) 0 0;
+		border-top: 1px solid var(--line-strong);
 	}
 	.facts div {
-		display: grid;
-		grid-template-columns: 5.5rem minmax(0, 1fr);
-		align-items: baseline;
-		padding: 0.8rem 0;
-		border-bottom: 1px solid var(--line);
+		padding: 1.4rem 1.2rem 0 0;
 	}
-	dt {
-		font-family: var(--font-display), serif;
-		font-size: 2.4rem;
-		line-height: 1;
+	.facts dt {
+		font-size: clamp(3rem, 7vw, 6rem);
+		font-weight: 500;
+		line-height: 0.9;
+		letter-spacing: -0.06em;
 	}
-	dd {
-		margin: 0;
+	.facts dd {
+		margin: 0.7rem 0 0;
 		color: var(--text-muted);
-		font-size: 0.95rem;
+		font-size: 0.92rem;
+		max-width: 20ch;
 	}
-	@media (max-width: 860px) {
-		.runbook {
-			grid-template-columns: 1fr;
+	@media (max-width: 900px) {
+		.track {
+			grid-template-columns: repeat(2, minmax(0, 1fr));
+			row-gap: 2rem;
 		}
-		.stamp {
-			position: static;
-			grid-column: 2;
-			justify-self: start;
-			margin-top: 0.5rem;
+		.track::before,
+		.track::after {
+			display: none;
+		}
+		.facts {
+			grid-template-columns: repeat(2, minmax(0, 1fr));
 		}
 	}
 </style>

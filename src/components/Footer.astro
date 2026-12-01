@@ -6,44 +6,97 @@ const year = new Date().getFullYear();
 ---
 
 <footer class="footer">
-	<div class="wrap foot">
-		<p>
-			© {year} {PERSON.fullName}. Built with Astro, shipped by GitHub Actions to a 2&nbsp;vCPU VPS behind
-			Cloudflare. Logged by hand.
-		</p>
+	<div class="wrap">
+		<div class="cols">
+			<p class="lead">
+				Built with Astro and three.js, shipped by GitHub Actions to a 2&nbsp;vCPU VPS behind Cloudflare. Every light on the
+				home page is live.
+			</p>
+			<nav aria-label="Footer">
+				<ul>
+					<li><a href="/#system">System</a></li>
+					<li><a href="/#logbook">Logbook</a></li>
+					<li><a href="/blog/">Writing</a></li>
+					<li><a href="https://docs.trisatya.dev">Docs</a></li>
+					<li><a href="/rss.xml">RSS</a></li>
+				</ul>
+			</nav>
+		</div>
+		<p class="word" aria-hidden="true">trisatya<span>.dev</span></p>
 		<p class="meta mono">
+			<span>© {year} {PERSON.fullName}</span>
 			<span>build {sha.slice(0, 7)}</span>
-			<a href="/rss.xml">rss</a>
 		</p>
 	</div>
 </footer>
 
 <style>
 	.footer {
-		border-top: 1px solid var(--line);
-		margin-top: 40px;
+		border-top: 1px solid var(--line-strong);
+		padding-top: clamp(48px, 7vw, 96px);
+		overflow: hidden;
 	}
-	.foot {
-		display: flex;
-		flex-wrap: wrap;
-		justify-content: space-between;
-		gap: 0.6rem 2rem;
-		padding-block: 28px;
-		font-size: 0.85rem;
-		color: var(--text-faint);
+	.cols {
+		display: grid;
+		grid-template-columns: repeat(12, minmax(0, 1fr));
+		column-gap: var(--col-gap);
+		row-gap: 2rem;
 	}
-	.foot p {
+	.lead {
+		grid-column: 1 / span 5;
 		margin: 0;
+		color: var(--text-muted);
+		font-size: 1.05rem;
+		max-width: 40ch;
+	}
+	nav {
+		grid-column: 9 / -1;
+	}
+	ul {
+		list-style: none;
+		margin: 0;
+		padding: 0;
+		display: grid;
+		grid-template-columns: 1fr 1fr;
+		gap: 0.5rem 1.5rem;
+	}
+	nav a {
+		text-decoration: none;
+		color: var(--text);
+		transition: color 0.2s;
+	}
+	nav a:hover {
+		color: var(--accent);
+	}
+	.word {
+		margin: clamp(3rem, 7vw, 6rem) 0 0;
+		font-size: clamp(4.5rem, 19.5vw, 19rem);
+		font-weight: 500;
+		line-height: 0.78;
+		padding-bottom: 0.14em;
+		letter-spacing: -0.075em;
+		white-space: nowrap;
+		color: var(--text);
+		user-select: none;
+	}
+	.word span {
+		color: var(--accent);
 	}
 	.meta {
 		display: flex;
+		justify-content: space-between;
 		gap: 1rem;
+		margin: 0;
+		padding-block: 1.6rem;
+		border-top: 1px solid var(--line);
+		margin-top: clamp(1.4rem, 3vw, 2.4rem);
+		font-size: 0.72rem;
+		color: var(--text-faint);
 	}
-	.meta a {
-		color: var(--text-muted);
-		text-decoration: none;
-	}
-	.meta a:hover {
-		color: var(--text);
+	@media (max-width: 860px) {
+		.lead,
+		nav {
+			grid-column: 1 / -1;
+		}
 	}
 </style>

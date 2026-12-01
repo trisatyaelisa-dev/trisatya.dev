@@ -1,8 +1,8 @@
 ---
 import { getCollection } from 'astro:content';
+import Hero3D from '../components/Hero3D.astro';
 import Pipeline from '../components/Pipeline.astro';
-import Rack from '../components/Rack.astro';
-import ServiceSketch from '../components/ServiceSketch.astro';
+import SystemMap from '../components/SystemMap.astro';
 import { FOUNDATION, LOGBOOK, MANUAL, PERSON, SERVICES, SITE_DESCRIPTION, SITE_TITLE, TOOLBOX } from '../consts';
 import Base from '../layouts/Base.astro';
 
@@ -14,87 +14,98 @@ const logDate = (iso: string) =>
 	new Date(iso + 'T00:00:00Z').toLocaleDateString('en-GB', { day: '2-digit', month: 'short', timeZone: 'UTC' });
 const logbook = [...LOGBOOK].reverse();
 const manualPages = MANUAL.reduce((n, c) => n + c.pages, 0);
+const LOCK =
+	'<svg viewBox="0 0 16 16" width="13" height="13" aria-hidden="true"><rect x="3" y="7" width="10" height="7.5" rx="1.2" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M5.5 7V5a2.5 2.5 0 0 1 5 0v2" fill="none" stroke="currentColor" stroke-width="1.5"/></svg>';
 ---
 
 <Base title={SITE_TITLE} description={SITE_DESCRIPTION}>
 	<!-- HERO -->
 	<section class="hero wrap">
-		<div class="hero-copy rise">
-			<p class="eyebrow"><b>●</b> {PERSON.role} · {PERSON.location}</p>
-			<h1>
-				A one-person cloud,<br />
-				<em>run from one small box.</em>
+		<div class="hero-copy">
+			<p class="eyebrow rise"><span class="dot" data-state="up"></span>{PERSON.role} · {PERSON.location}</p>
+			<h1 class="rise delay-1">
+				A one&#8209;person cloud, <span class="soft">built and run end to end.</span>
 			</h1>
-			<p class="lede">{PERSON.tagline}</p>
-			<p class="links">
-				<a class="btn ink" href="#rack">What runs here</a>
-				<a class="btn" href="#manual"><svg class="lock" viewBox="0 0 16 16" width="13" height="13" aria-hidden="true"><rect x="3" y="7" width="10" height="7.5" rx="1.2" fill="none" stroke="currentColor" stroke-width="1.5" /><path d="M5.5 7V5a2.5 2.5 0 0 1 5 0v2" fill="none" stroke="currentColor" stroke-width="1.5" /></svg> Read the field manual</a>
+			<p class="lede rise delay-2">{PERSON.tagline}</p>
+			<p class="ctas rise delay-3">
+				<a class="btn solid" href="#system">Explore the system <span class="arr" aria-hidden="true">→</span></a>
+				<a class="btn" href="#manual"><Fragment set:html={LOCK} /> Field manual</a>
 			</p>
+			<dl class="meta rise delay-3">
+				<div><dt class="mono">since</dt><dd>Nov 2026</dd></div>
+				<div><dt class="mono">services</dt><dd>{SERVICES.length} live</dd></div>
+				<div><dt class="mono">stack</dt><dd>Docker · Nginx · Terraform</dd></div>
+			</dl>
 		</div>
-		<div class="hero-rack rise delay-1">
-			<Rack />
+		<div class="hero-visual rise delay-2">
+			<Hero3D />
 		</div>
 	</section>
 
-	<!-- HOST RECEIPT -->
-	<section class="wrap receipt rise delay-2" aria-label="Live host status">
+	<!-- LIVE NUMBERS -->
+	<section class="wrap numbers" aria-label="Live host status">
 		<div><span class="k mono">uptime</span><span class="v" data-host="uptime">—</span></div>
-		<div><span class="k mono">memory</span><span class="v" data-host="mem">—</span></div>
+		<div><span class="k mono">memory used</span><span class="v" data-host="mem">—</span></div>
 		<div><span class="k mono">containers</span><span class="v" data-host="containers">—</span></div>
-		<div><span class="k mono">load 1m</span><span class="v" data-host="load">—</span></div>
+		<div><span class="k mono">load · 1 min</span><span class="v" data-host="load">—</span></div>
 		<div><span class="k mono">checked</span><span class="v" data-host="checked">—</span></div>
 	</section>
 
-	<!-- SPEC SHEET -->
-	<section id="rack" class="section wrap">
-		<div data-reveal>
-			<p class="eyebrow"><b>01</b> On the rack</p>
-			<h2 class="section-title">Four services, <em>one small VPS.</em></h2>
-			<p class="lede">
-				A 2&nbsp;vCPU machine I set up from scratch. The LEDs above are real: every minute the VPS asks each service
-				whether it is healthy and writes the answer to a file this page reads.
-			</p>
+	<!-- SYSTEM -->
+	<section id="system" class="section wrap">
+		<div class="section-head" data-reveal>
+			<p class="eyebrow"><b>01</b> System</p>
+			<div>
+				<h2 class="section-title">Four services, <em>one small VPS.</em></h2>
+				<p class="lede">
+					A 2&nbsp;vCPU machine I set up from scratch. Every light on this page is real: once a minute the server asks each
+					service whether it is healthy and writes the answer to a file this page reads.
+				</p>
+			</div>
 		</div>
-		<ol class="specs">
+
+		<SystemMap />
+
+		<ol class="services">
 			{
 				SERVICES.map((s, i) => (
-					<li class="spec" data-service={s.key} data-state="unknown" data-reveal>
-						<span class="no">{String(i + 1).padStart(2, '0')}</span>
-						<div class="spec-main">
-							<p class="role mono">
-								<span class="dot" /> {s.role} · <span class="status-text">checking…</span>
-							</p>
-							<h3>{s.name}</h3>
-							<p class="blurb">{s.blurb}</p>
-							<ul class="tags">
-								{s.tags.map((t) => (
-									<li class="chip">{t}</li>
-								))}
-							</ul>
-							{s.url ? (
-								<a class="host mono" href={s.url} target="_blank" rel="noopener">
-									{s.host} ↗
-								</a>
-							) : (
-								<span class="host mono muted">{s.host}</span>
-							)}
+					<li class="svc" data-service={s.key} data-state="unknown" data-reveal>
+						<div class="svc-top">
+							<span class="no mono">{String(i + 1).padStart(2, '0')}</span>
+							<span class="state mono">
+								<span class="dot" /> <span class="status-text">checking</span>
+							</span>
 						</div>
-						<ServiceSketch service={s.key} />
+						<h3>{s.name}</h3>
+						<p class="role">{s.role}</p>
+						<p class="blurb">{s.blurb}</p>
+						<ul class="tags">
+							{s.tags.map((t) => (
+								<li class="chip">{t}</li>
+							))}
+						</ul>
+						{s.url ? (
+							<a class="host mono" href={s.url} target="_blank" rel="noopener">
+								{s.host} <span aria-hidden="true">↗</span>
+							</a>
+						) : (
+							<span class="host mono muted">{s.host}</span>
+						)}
 					</li>
 				))
 			}
 		</ol>
-		<p class="note mono">Web services sit behind Keycloak, so their links open a sign-in page. satya-bot only answers my own chat.</p>
 
 		<div class="floor" data-reveal>
-			<p class="floor-label mono"><span>beneath the rack</span></p>
+			<p class="eyebrow"><b>↓</b> Beneath the services</p>
 			<ul class="floor-grid">
 				{
-					FOUNDATION.map((f) => (
+					FOUNDATION.map((f, i) => (
 						<li>
+							<span class="fi mono">{String.fromCharCode(65 + i)}</span>
 							<p class="k mono">{f.kicker}</p>
 							<h3>{f.title}</h3>
-							<p>{f.text}</p>
+							<p class="ft">{f.text}</p>
 							<ul class="tags">
 								{f.tags.map((t) => (
 									<li class="chip">{t}</li>
@@ -105,13 +116,16 @@ const manualPages = MANUAL.reduce((n, c) => n + c.pages, 0);
 				}
 			</ul>
 		</div>
+		<p class="note mono">Web services sit behind Keycloak, so their links open a sign-in page. satya-bot only answers my own chat.</p>
 	</section>
 
 	<!-- LOGBOOK -->
 	<section id="logbook" class="section wrap">
-		<div data-reveal>
+		<div class="section-head" data-reveal>
 			<p class="eyebrow"><b>02</b> Logbook</p>
-			<h2 class="section-title">What I built, <em>in the order it happened.</em></h2>
+			<div>
+				<h2 class="section-title">What I built, <em>in the order it happened.</em></h2>
+			</div>
 		</div>
 		<ol class="log">
 			{
@@ -120,10 +134,10 @@ const manualPages = MANUAL.reduce((n, c) => n + c.pages, 0);
 						<time class="mono" datetime={e.date}>
 							{logDate(e.date)}
 						</time>
-						<div>
-							<p class="tag mono" data-tag={e.tag}>
-								{e.tag}
-							</p>
+						<span class="tag mono" data-tag={e.tag}>
+							{e.tag}
+						</span>
+						<div class="entry">
 							<h3>{e.title}</h3>
 							<p>{e.text}</p>
 						</div>
@@ -135,37 +149,41 @@ const manualPages = MANUAL.reduce((n, c) => n + c.pages, 0);
 
 	<!-- PIPELINE -->
 	<section id="pipeline" class="section wrap">
-		<div data-reveal>
+		<div class="section-head" data-reveal>
 			<p class="eyebrow"><b>03</b> How it ships</p>
-			<h2 class="section-title">From git push to production, <em>with an undo button.</em></h2>
-			<p class="lede">
-				Every repo deploys itself the same way. A broken change never stays live: if the health check fails, the
-				server goes back to the last good commit on its own.
-			</p>
+			<div>
+				<h2 class="section-title">From git push to production, <em>with an undo button.</em></h2>
+				<p class="lede">
+					Every repo deploys itself the same way. A broken change never stays live: if the health check fails, the server
+					goes back to the last good commit on its own.
+				</p>
+			</div>
 		</div>
 		<Pipeline />
 	</section>
 
 	<!-- FIELD MANUAL -->
-	<section id="manual" class="section wrap">
-		<div class="manual" data-reveal>
+	<section id="manual" class="manual-band">
+		<div class="wrap manual" data-reveal>
 			<div class="manual-copy">
 				<p class="eyebrow"><b>04</b> Field manual</p>
-				<h2 class="section-title">Everything here, <em>written down.</em></h2>
+				<h2 class="section-title">Everything here, written down.</h2>
 				<p class="lede">
-					If I disappeared for a month, could someone else keep this running? The manual is my answer:
+					If I disappeared for a month, could someone else keep this running? The manual is my answer:{' '}
 					{manualPages}&nbsp;pages in Bahasa Indonesia, written for an intern seeing the system for the first time.
 				</p>
-				<p class="links">
-					<a class="btn ink big" href="https://docs.trisatya.dev"><svg class="lock" viewBox="0 0 16 16" width="13" height="13" aria-hidden="true"><rect x="3" y="7" width="10" height="7.5" rx="1.2" fill="none" stroke="currentColor" stroke-width="1.5" /><path d="M5.5 7V5a2.5 2.5 0 0 1 5 0v2" fill="none" stroke="currentColor" stroke-width="1.5" /></svg> Open docs.trisatya.dev <span aria-hidden="true">→</span></a>
+				<p class="ctas">
+					<a class="btn ink" href="https://docs.trisatya.dev"
+						><Fragment set:html={LOCK} /> Open docs.trisatya.dev <span class="arr" aria-hidden="true">→</span></a
+					>
 				</p>
-				<p class="note mono">Private. You will be asked to sign in with Keycloak (realm trisatya).</p>
+				<p class="note mono">Private. You will be asked to sign in with Keycloak.</p>
 			</div>
 			<ol class="toc">
 				{
 					MANUAL.map((c, i) => (
 						<li>
-							<span class="toc-n mono">{String(i + 1).padStart(2, '0')}</span>
+							<span class="toc-n">{String(i + 1).padStart(2, '0')}</span>
 							<span class="toc-t">
 								<b>{c.title}</b>
 								<span>{c.text}</span>
@@ -180,12 +198,12 @@ const manualPages = MANUAL.reduce((n, c) => n + c.pages, 0);
 
 	<!-- WRITING -->
 	<section id="writing" class="section wrap">
-		<div class="head-row" data-reveal>
-			<div>
-				<p class="eyebrow"><b>05</b> Writing</p>
+		<div class="section-head" data-reveal>
+			<p class="eyebrow"><b>05</b> Writing</p>
+			<div class="head-row">
 				<h2 class="section-title">Notes from the build.</h2>
+				<a class="btn" href="/blog/">All posts <span class="arr" aria-hidden="true">→</span></a>
 			</div>
-			<a class="btn" href="/blog/">All posts →</a>
 		</div>
 		<ol class="posts">
 			{
@@ -197,6 +215,9 @@ const manualPages = MANUAL.reduce((n, c) => n + c.pages, 0);
 							</time>
 							<span class="t">{p.data.title}</span>
 							<span class="d">{p.data.description}</span>
+							<span class="go" aria-hidden="true">
+								→
+							</span>
 						</a>
 					</li>
 				))
@@ -205,23 +226,19 @@ const manualPages = MANUAL.reduce((n, c) => n + c.pages, 0);
 	</section>
 
 	<!-- ABOUT -->
-	<section id="about" class="section wrap about">
-		<div data-reveal>
+	<section id="about" class="section wrap">
+		<div class="section-head" data-reveal>
 			<p class="eyebrow"><b>06</b> About</p>
-			<h2 class="section-title">I like systems <em>I can see inside.</em></h2>
-		</div>
-		<div class="about-grid" data-reveal>
-			<div class="prose">
-				<p>
-					I’m {PERSON.fullName}, a backend engineer from {PERSON.location}. My day job is services, queues and
-					identity. This site is where I practise the other half: running things myself, end to end, from DNS and TLS
-					to dashboards, backups and the occasional 2&nbsp;a.m. incident.
+			<div class="about">
+				<p class="statement">
+					I’m {PERSON.fullName}, a backend engineer from {PERSON.location}. My day job is services, queues and identity. This
+					site is where I practise the other half: running things myself, from DNS and TLS to dashboards, backups and the
+					occasional 2&nbsp;a.m. incident.
 				</p>
-				<p>Every mistake I made along the way ends up in the logbook and the build notes.</p>
-			</div>
-			<div class="toolbox">
-				<p class="k mono">toolbox</p>
-				<ul>{TOOLBOX.map((t) => <li class="chip">{t}</li>)}</ul>
+				<div class="toolbox">
+					<p class="k mono">toolbox</p>
+					<ul>{TOOLBOX.map((t) => <li class="chip">{t}</li>)}</ul>
+				</div>
 			</div>
 		</div>
 	</section>
@@ -258,10 +275,10 @@ const manualPages = MANUAL.reduce((n, c) => n + c.pages, 0);
 
 	function render(st: Status | null) {
 		const svcs = st?.services;
-		let up = 0;
-		let total = 0;
+		const keys = new Set<string>();
 		for (const el of $$<HTMLElement>('[data-unit], [data-service]')) {
 			const key = el.dataset.unit ?? el.dataset.service!;
+			keys.add(key);
 			const s = svcs?.[key];
 			el.dataset.state = !svcs ? 'unknown' : s ? (s.ok ? 'up' : 'down') : 'unknown';
 			const t = $('.status-text', el);
@@ -270,21 +287,16 @@ const manualPages = MANUAL.reduce((n, c) => n + c.pages, 0);
 		for (const el of $$<HTMLElement>('[data-ms]')) {
 			el.textContent = svcs ? label(svcs[el.dataset.ms!]) : '—';
 		}
-		if (svcs) {
-			for (const el of $$<HTMLElement>('[data-unit]')) {
-				total++;
-				if (el.dataset.state === 'up') up++;
-			}
-		}
-		const sum = $('#rack-summary');
-		const dot = $<HTMLElement>('#rack-summary-dot');
-		if (sum && dot) {
+		const up = [...keys].filter((k) => svcs?.[k]?.ok).length;
+		const hud = $('#hud-text');
+		const dot = $<HTMLElement>('#hud-dot');
+		if (hud && dot) {
 			if (!st) {
-				sum.textContent = 'live status unavailable right now';
+				hud.textContent = 'live status unavailable';
 				dot.dataset.state = 'unknown';
 			} else {
-				sum.textContent = `${up}/${total} healthy · checked ${ago(st.updated_at)}`;
-				dot.dataset.state = up === total ? 'up' : 'down';
+				hud.textContent = `live · ${up}/${keys.size} healthy · ${ago(st.updated_at)}`;
+				dot.dataset.state = up === keys.size ? 'up' : 'down';
 			}
 		}
 		const h = st?.host ?? {};
@@ -293,6 +305,7 @@ const manualPages = MANUAL.reduce((n, c) => n + c.pages, 0);
 		if (h.containers != null) setHost('containers', `${h.containers}`);
 		if (h.load1 != null) setHost('load', h.load1.toFixed(2));
 		if (st) setHost('checked', ago(st.updated_at));
+		dispatchEvent(new CustomEvent('status', { detail: st }));
 	}
 
 	async function poll() {
@@ -308,325 +321,373 @@ const manualPages = MANUAL.reduce((n, c) => n + c.pages, 0);
 </script>
 
 <style>
-	/* hero */
+	/* ---------- hero ---------- */
 	.hero {
 		display: grid;
-		grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr);
+		grid-template-columns: repeat(12, minmax(0, 1fr));
+		column-gap: var(--col-gap);
 		align-items: center;
-		gap: clamp(2rem, 5vw, 4.5rem);
-		padding-block: clamp(48px, 8vw, 104px) 36px;
+		padding-block: clamp(40px, 7vw, 96px) clamp(36px, 5vw, 64px);
+	}
+	.hero-copy {
+		grid-column: 1 / span 6;
+	}
+	.hero-visual {
+		grid-column: 7 / -1;
+	}
+	.hero .eyebrow .dot {
+		margin-right: 0.1em;
 	}
 	h1 {
-		font-size: clamp(3rem, 7.2vw, 5.6rem);
-		line-height: 0.98;
-		margin-top: 1.1rem;
-		letter-spacing: -0.02em;
+		font-size: clamp(3rem, 6.6vw, 6.4rem);
+		line-height: 0.94;
+		letter-spacing: -0.055em;
+		margin-top: 1.6rem;
 	}
-	h1 em {
-		color: var(--text-muted);
+	h1 .soft {
+		color: var(--text-faint);
 	}
-	.links {
+	.ctas {
 		display: flex;
 		flex-wrap: wrap;
 		gap: 0.7rem;
-		margin-top: 1.8rem;
+		margin: 2.2rem 0 0;
 	}
-	.btn {
-		display: inline-flex;
-		align-items: center;
-		padding: 0.65rem 1rem;
-		border: 1.5px solid var(--ink);
-		border-radius: 2px;
-		text-decoration: none;
-		font-family: var(--font-mono), monospace;
-		font-size: 0.85rem;
-		transition:
-			transform 0.15s,
-			box-shadow 0.15s;
+	.meta {
+		display: grid;
+		grid-template-columns: repeat(3, minmax(0, 1fr));
+		margin: clamp(2.4rem, 5vw, 3.6rem) 0 0;
+		border-top: 1px solid var(--line-strong);
 	}
-	.btn:hover {
-		transform: translate(-2px, -2px);
-		box-shadow: 3px 3px 0 var(--ink);
+	.meta div {
+		padding-top: 0.9rem;
 	}
-	.btn.ink {
-		background: var(--ink);
-		color: var(--bg);
+	.meta dt {
+		font-size: 0.68rem;
+		text-transform: uppercase;
+		letter-spacing: 0.06em;
+		color: var(--text-faint);
 	}
-	.btn :global(.lock) {
-		margin-right: 0.5em;
-	}
-	.btn.big {
-		padding: 0.9rem 1.3rem;
-		font-size: 0.95rem;
-	}
-	.btn.big span {
-		margin-left: 0.6em;
-		transition: transform 0.15s;
-	}
-	.btn.big:hover span {
-		transform: translateX(3px);
+	.meta dd {
+		margin: 0.25rem 0 0;
+		font-size: 0.98rem;
+		font-weight: 500;
+		letter-spacing: -0.01em;
 	}
 
-	/* receipt strip: torn paper with a perforated top edge */
-	.receipt {
+	/* ---------- live numbers ---------- */
+	.numbers {
 		display: grid;
 		grid-template-columns: repeat(5, minmax(0, 1fr));
-		background: var(--surface);
-		border: 1px solid var(--line);
-		border-top: 2px dashed var(--line-strong);
-		margin-bottom: clamp(40px, 6vw, 72px);
+		border-top: 1px solid var(--line-strong);
+		margin-bottom: clamp(24px, 4vw, 48px);
 	}
-	.receipt div {
+	.numbers div {
 		display: flex;
 		flex-direction: column;
-		gap: 0.1rem;
-		padding: 0.9rem 1.1rem;
-		border-right: 1px dotted var(--line-strong);
-	}
-	.receipt div:last-child {
-		border-right: 0;
+		gap: 0.5rem;
+		padding: 1.2rem 1rem 1.2rem 0;
 	}
 	.k {
 		font-size: 0.68rem;
 		text-transform: uppercase;
-		letter-spacing: 0.1em;
+		letter-spacing: 0.06em;
 		color: var(--text-faint);
 	}
 	.v {
-		font-family: var(--font-display), serif;
-		font-size: 1.7rem;
-		line-height: 1.1;
+		font-size: clamp(1.8rem, 3.4vw, 3rem);
+		font-weight: 500;
+		line-height: 1;
+		letter-spacing: -0.045em;
+		font-variant-numeric: tabular-nums;
 	}
 
-	/* spec sheet */
-	.specs {
+	/* ---------- services ---------- */
+	.services {
 		list-style: none;
-		margin: 2.6rem 0 0;
+		margin: clamp(2.6rem, 5vw, 4rem) 0 0;
 		padding: 0;
-		border-top: 2px solid var(--ink);
-	}
-	.spec {
 		display: grid;
-		grid-template-columns: 4.5rem minmax(0, 1fr) minmax(0, 340px);
-		gap: 1.6rem;
-		align-items: start;
-		padding: 1.8rem 0;
-		border-bottom: 1px solid var(--line);
+		grid-template-columns: repeat(4, minmax(0, 1fr));
+		border-top: 1px solid var(--line-strong);
+	}
+	.svc {
+		display: flex;
+		flex-direction: column;
+		padding: 1.3rem 1.3rem 1.6rem 0;
+		margin-right: 1.3rem;
+		border-right: 1px solid var(--line);
+	}
+	.svc:last-child {
+		border-right: 0;
+		margin-right: 0;
+	}
+	.svc-top {
+		display: flex;
+		justify-content: space-between;
+		align-items: center;
 	}
 	.no {
-		font-family: var(--font-display), serif;
-		font-size: 3rem;
-		line-height: 0.9;
+		font-size: 0.72rem;
 		color: var(--text-faint);
 	}
-	.role {
-		display: flex;
+	.state {
+		display: inline-flex;
 		align-items: center;
-		gap: 0.5rem;
-		margin: 0;
-		font-size: 0.74rem;
+		gap: 0.45rem;
+		font-size: 0.68rem;
 		text-transform: uppercase;
-		letter-spacing: 0.08em;
+		letter-spacing: 0.05em;
 		color: var(--text-muted);
 	}
-	.spec h3 {
-		font-size: 2.1rem;
-		margin-top: 0.3rem;
+	.svc h3 {
+		font-size: clamp(1.8rem, 2.6vw, 2.4rem);
+		margin-top: 2.2rem;
+	}
+	.role {
+		margin: 0.4rem 0 0;
+		color: var(--accent);
+		font-size: 0.92rem;
+		font-weight: 500;
 	}
 	.blurb {
-		margin: 0.5rem 0 0;
-		max-width: 64ch;
+		margin: 0.9rem 0 0;
 		color: var(--text-muted);
+		font-size: 0.94rem;
+		flex: 1;
 	}
 	.tags {
 		display: flex;
 		flex-wrap: wrap;
-		gap: 0.4rem;
+		gap: 0.35rem;
 		list-style: none;
 		padding: 0;
-		margin: 0.9rem 0 0;
+		margin: 1.1rem 0 0;
 	}
 	.host {
 		display: inline-block;
-		margin-top: 1rem;
-		font-size: 0.82rem;
+		margin-top: 1.1rem;
+		font-size: 0.78rem;
 		white-space: nowrap;
-	}
-	a.host {
-		text-decoration: underline;
-		text-decoration-color: var(--line-strong);
+		text-decoration: none;
+		color: var(--text);
+		border-bottom: 1px solid var(--line-strong);
+		align-self: flex-start;
+		transition:
+			color 0.2s,
+			border-color 0.2s;
 	}
 	a.host:hover {
-		text-decoration-color: var(--accent);
 		color: var(--accent);
+		border-color: var(--accent);
 	}
 	.muted {
 		color: var(--text-faint);
-	}
-	.note {
-		margin-top: 1rem;
-		font-size: 0.76rem;
-		color: var(--text-faint);
+		border: 0;
 	}
 
-	/* beneath the rack */
+	/* ---------- beneath ---------- */
 	.floor {
-		margin-top: clamp(3rem, 6vw, 4.5rem);
-	}
-	.floor-label {
-		display: flex;
-		align-items: center;
-		gap: 1rem;
-		margin: 0 0 1.4rem;
-		font-size: 0.72rem;
-		text-transform: uppercase;
-		letter-spacing: 0.14em;
-		color: var(--text-faint);
-	}
-	.floor-label::before,
-	.floor-label::after {
-		content: '';
-		flex: 1;
-		border-top: 1px dashed var(--line-strong);
+		margin-top: clamp(3.5rem, 7vw, 6rem);
 	}
 	.floor-grid {
+		list-style: none;
+		margin: 1.4rem 0 0;
+		padding: 0;
 		display: grid;
 		grid-template-columns: repeat(3, minmax(0, 1fr));
-		gap: 1px;
-		list-style: none;
-		margin: 0;
-		padding: 0;
-		background: var(--line);
-		border: 1px solid var(--line);
+		gap: var(--col-gap);
 	}
 	.floor-grid > li {
+		position: relative;
 		display: flex;
 		flex-direction: column;
-		padding: 1.3rem 1.3rem 1.4rem;
-		background: var(--bg-raise);
-		transition: background 0.2s;
+		padding: 1.5rem;
+		background: var(--surface);
+		border: 1px solid var(--line);
+		border-radius: 3px;
+		transition:
+			transform 0.35s var(--ease),
+			border-color 0.35s;
 	}
 	.floor-grid > li:hover {
-		background: var(--surface);
+		transform: translateY(-3px);
+		border-color: var(--line-strong);
+	}
+	.fi {
+		position: absolute;
+		top: 1.2rem;
+		right: 1.3rem;
+		font-size: 0.72rem;
+		color: var(--text-faint);
 	}
 	.floor-grid .k {
 		margin: 0;
 		color: var(--accent);
 	}
 	.floor-grid h3 {
-		font-size: 1.45rem;
-		margin-top: 0.35rem;
-		text-wrap: balance;
+		font-size: 1.5rem;
+		margin-top: 0.7rem;
 	}
-	.floor-grid p:not(.k) {
-		margin: 0.5rem 0 0;
+	.ft {
+		margin: 0.7rem 0 0;
 		color: var(--text-muted);
-		font-size: 0.95rem;
+		font-size: 0.94rem;
 		flex: 1;
 	}
-
-	/* field manual: a binder page with a table of contents */
-	.manual {
-		display: grid;
-		grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-		gap: clamp(2rem, 5vw, 4rem);
-		align-items: center;
-		padding: clamp(1.6rem, 4vw, 3rem);
-		background: var(--surface);
-		border: 1px solid var(--line-strong);
-		box-shadow: 8px 8px 0 var(--surface-2);
-		position: relative;
-	}
-	/* binder holes along the left edge */
-	.manual::before {
-		content: '';
-		position: absolute;
-		left: 12px;
-		top: 18%;
-		bottom: 18%;
-		width: 10px;
-		background: radial-gradient(circle, var(--bg) 4px, var(--line-strong) 4.5px, transparent 5px) 0 0 / 10px 33.3%
-			repeat-y;
-	}
-	.manual .note {
-		margin-top: 0.9rem;
-	}
-	.toc {
-		list-style: none;
-		margin: 0;
-		padding: 0;
-		border-top: 2px solid var(--ink);
-	}
-	.toc li {
-		display: grid;
-		grid-template-columns: 2.4rem minmax(0, 1fr) auto;
-		gap: 0.8rem;
-		align-items: baseline;
-		padding: 0.85rem 0;
-		border-bottom: 1px dotted var(--line-strong);
-	}
-	.toc-n {
-		font-size: 0.75rem;
-		color: var(--accent);
-	}
-	.toc-t b {
-		display: block;
-		font-family: var(--font-display), serif;
-		font-weight: 400;
-		font-size: 1.35rem;
-		line-height: 1.15;
-	}
-	.toc-t span {
-		color: var(--text-muted);
-		font-size: 0.9rem;
-	}
-	.toc-p {
-		font-size: 0.75rem;
+	.note {
+		margin-top: 1.4rem;
+		font-size: 0.72rem;
 		color: var(--text-faint);
 	}
 
-	/* logbook */
+	/* ---------- logbook ---------- */
 	.log {
 		list-style: none;
-		margin: 2.4rem 0 0;
+		margin: clamp(2.6rem, 5vw, 4rem) 0 0;
 		padding: 0;
+		border-top: 1px solid var(--line-strong);
 	}
 	.log li {
 		display: grid;
-		grid-template-columns: 6.5rem minmax(0, 1fr);
-		gap: 1.2rem;
-		padding: 1.2rem 0;
-		border-bottom: 1px dashed var(--line-strong);
+		grid-template-columns: repeat(12, minmax(0, 1fr));
+		column-gap: var(--col-gap);
+		padding: 1.5rem 0;
+		border-bottom: 1px solid var(--line);
+		position: relative;
+		transition: background 0.3s;
+	}
+	.log li::before {
+		content: '';
+		position: absolute;
+		left: 0;
+		top: -1px;
+		height: 1px;
+		width: 0;
+		background: var(--accent);
+		transition: width 0.6s var(--ease);
+	}
+	.log li:hover::before {
+		width: 100%;
 	}
 	.log time {
+		grid-column: 1 / span 2;
 		font-size: 0.8rem;
 		color: var(--text-muted);
-		padding-top: 0.25rem;
-	}
-	.log h3 {
-		font-size: 1.6rem;
-		margin-top: 0.2rem;
-	}
-	.log p {
-		margin: 0.35rem 0 0;
-		color: var(--text-muted);
-		max-width: 70ch;
+		padding-top: 0.3rem;
 	}
 	.log .tag {
-		display: inline-block;
-		margin: 0;
-		font-size: 0.66rem;
+		grid-column: 3 / span 1;
+		align-self: start;
+		justify-self: start;
+		margin-top: 0.2rem;
+		font-size: 0.64rem;
 		text-transform: uppercase;
-		letter-spacing: 0.1em;
-		padding: 0.05em 0.45em;
+		letter-spacing: 0.06em;
+		padding: 0.2em 0.6em;
 		border: 1px solid var(--line-strong);
+		border-radius: 999px;
+		color: var(--text-muted);
 	}
 	.log .tag[data-tag='incident'] {
 		color: var(--accent);
 		border-color: var(--accent);
 	}
+	.entry {
+		grid-column: 4 / span 8;
+	}
+	.log h3 {
+		font-size: clamp(1.35rem, 2vw, 1.75rem);
+		letter-spacing: -0.03em;
+	}
+	.log p {
+		margin: 0.5rem 0 0;
+		color: var(--text-muted);
+		max-width: 68ch;
+	}
 
-	/* writing */
+	/* ---------- field manual: the one loud block ---------- */
+	.manual-band {
+		background: var(--accent);
+		color: var(--accent-ink);
+		padding-block: clamp(72px, 10vw, 140px);
+	}
+	.manual {
+		display: grid;
+		grid-template-columns: repeat(12, minmax(0, 1fr));
+		column-gap: var(--col-gap);
+		row-gap: 3rem;
+		align-items: start;
+	}
+	.manual-copy {
+		grid-column: 1 / span 6;
+	}
+	.manual .eyebrow,
+	.manual .eyebrow b,
+	.manual .lede,
+	.manual .note {
+		color: var(--accent-ink);
+	}
+	.manual .eyebrow b::after {
+		background: currentColor;
+		opacity: 0.4;
+	}
+	.manual .section-title {
+		margin-top: 1.4rem;
+	}
+	.manual .lede {
+		opacity: 0.82;
+	}
+	.manual .note {
+		opacity: 0.7;
+	}
+	.btn.ink {
+		background: var(--accent-ink);
+		border-color: var(--accent-ink);
+		color: #f3f2ee;
+	}
+	.btn.ink:hover {
+		background: transparent;
+		color: var(--accent-ink);
+	}
+	.toc {
+		grid-column: 8 / -1;
+		list-style: none;
+		margin: 0;
+		padding: 0;
+		border-top: 1px solid currentColor;
+	}
+	.toc li {
+		display: grid;
+		grid-template-columns: 3rem minmax(0, 1fr) auto;
+		gap: 0.8rem;
+		align-items: baseline;
+		padding: 1rem 0;
+		border-bottom: 1px solid color-mix(in srgb, var(--accent-ink) 30%, transparent);
+	}
+	.toc-n {
+		font-size: 1.6rem;
+		font-weight: 500;
+		letter-spacing: -0.04em;
+		opacity: 0.45;
+	}
+	.toc-t b {
+		display: block;
+		font-weight: 500;
+		font-size: 1.3rem;
+		letter-spacing: -0.02em;
+		line-height: 1.15;
+	}
+	.toc-t span {
+		font-size: 0.9rem;
+		opacity: 0.75;
+	}
+	.toc-p {
+		font-size: 0.74rem;
+		opacity: 0.7;
+	}
+
+	/* ---------- writing ---------- */
 	.head-row {
 		display: flex;
 		align-items: end;
@@ -636,93 +697,137 @@ const manualPages = MANUAL.reduce((n, c) => n + c.pages, 0);
 	}
 	.posts {
 		list-style: none;
-		margin: 2.2rem 0 0;
+		margin: clamp(2.6rem, 5vw, 4rem) 0 0;
 		padding: 0;
-		border-top: 2px solid var(--ink);
+		border-top: 1px solid var(--line-strong);
 	}
 	.posts a {
 		display: grid;
-		grid-template-columns: 8rem minmax(0, 1fr);
-		grid-template-areas: 'date title' 'date desc';
-		column-gap: 1.2rem;
-		padding: 1.1rem 0;
+		grid-template-columns: repeat(12, minmax(0, 1fr));
+		column-gap: var(--col-gap);
+		row-gap: 0.4rem;
+		padding: 1.6rem 0;
 		border-bottom: 1px solid var(--line);
 		text-decoration: none;
+		align-items: baseline;
 	}
 	.posts time {
-		grid-area: date;
+		grid-column: 1 / span 3;
+		grid-row: 1 / span 2;
 		font-size: 0.8rem;
 		color: var(--text-muted);
-		padding-top: 0.35rem;
 	}
 	.posts .t {
-		grid-area: title;
-		font-family: var(--font-display), serif;
-		font-size: 1.7rem;
-		line-height: 1.15;
+		grid-column: 4 / span 8;
+		font-size: clamp(1.5rem, 2.6vw, 2.3rem);
+		font-weight: 500;
+		line-height: 1.05;
+		letter-spacing: -0.035em;
+		transition: color 0.25s;
 	}
 	.posts .d {
-		grid-area: desc;
+		grid-column: 4 / span 7;
 		color: var(--text-muted);
-		margin-top: 0.25rem;
+	}
+	.posts .go {
+		grid-column: 12;
+		grid-row: 1;
+		justify-self: end;
+		font-size: 1.4rem;
+		transition: transform 0.3s var(--ease);
 	}
 	.posts a:hover .t {
 		color: var(--accent);
 	}
+	.posts a:hover .go {
+		transform: translateX(6px);
+		color: var(--accent);
+	}
 
-	/* about */
-	.about-grid {
+	/* ---------- about ---------- */
+	.about {
 		display: grid;
-		grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr);
-		gap: 2.5rem;
-		margin-top: 2rem;
+		gap: 2.4rem;
+	}
+	.statement {
+		margin: 0;
+		font-size: clamp(1.5rem, 2.8vw, 2.5rem);
+		line-height: 1.15;
+		letter-spacing: -0.035em;
+		font-weight: 500;
+		text-wrap: pretty;
+		max-width: 30ch;
 	}
 	.toolbox ul {
 		display: flex;
 		flex-wrap: wrap;
-		gap: 0.45rem;
+		gap: 0.4rem;
 		list-style: none;
-		margin: 0.7rem 0 0;
+		margin: 0.8rem 0 0;
 		padding: 0;
 	}
 	.toolbox .k {
 		margin: 0;
 	}
 
+	/* ---------- responsive ---------- */
+	@media (max-width: 1080px) {
+		.services {
+			grid-template-columns: repeat(2, minmax(0, 1fr));
+		}
+		.svc:nth-child(2n) {
+			border-right: 0;
+			margin-right: 0;
+		}
+		.svc {
+			border-bottom: 1px solid var(--line);
+		}
+	}
 	@media (max-width: 960px) {
-		.hero,
-		.about-grid,
-		.manual,
+		.hero-copy,
+		.hero-visual,
+		.manual-copy,
+		.toc {
+			grid-column: 1 / -1;
+		}
+		.hero-visual {
+			margin-top: 3rem;
+		}
+		.numbers {
+			grid-template-columns: repeat(3, minmax(0, 1fr));
+		}
 		.floor-grid {
 			grid-template-columns: 1fr;
 		}
-		.receipt {
-			grid-template-columns: repeat(2, minmax(0, 1fr));
+		.log time,
+		.log .tag,
+		.entry,
+		.posts time,
+		.posts .t,
+		.posts .d {
+			grid-column: 1 / -1;
+			grid-row: auto;
 		}
-		.receipt div {
-			border-bottom: 1px dotted var(--line-strong);
+		.log .tag {
+			margin: 0.4rem 0 0.6rem;
 		}
-		.receipt div:last-child {
-			grid-column: span 2;
-			border-bottom: 0;
-		}
-		.spec {
-			grid-template-columns: 3rem minmax(0, 1fr);
-		}
-		.spec > :global(.sketch) {
-			grid-column: 2;
-			max-width: 420px;
-		}
-		.no {
-			font-size: 2.2rem;
+		.posts .go {
+			display: none;
 		}
 	}
-	@media (max-width: 560px) {
-		.log li,
-		.posts a {
+	@media (max-width: 600px) {
+		.services {
 			grid-template-columns: 1fr;
-			grid-template-areas: 'date' 'title' 'desc';
-			gap: 0.2rem;
+		}
+		.svc {
+			border-right: 0;
+			margin-right: 0;
+		}
+		.numbers {
+			grid-template-columns: repeat(2, minmax(0, 1fr));
+		}
+		.meta {
+			grid-template-columns: 1fr 1fr;
 		}
 	}
 </style>
